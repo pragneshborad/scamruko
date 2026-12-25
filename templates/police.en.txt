@@ -1,0 +1,42 @@
+Date: ______________
+
+To,
+The Station House Officer / Cyber Crime Cell
+______________
+
+Subject: Complaint about online payment fraud of $amount
+
+Sir / Madam,
+
+I have lost money in an online fraud and want to file a complaint. The details are below.
+
+My details
+Name: $name
+Mobile: $mobile
+Email: $email
+State: $state
+
+Payment details
+Amount: $amount
+Date and time: $when
+UTR / transaction number: $utr
+My bank: $bank
+
+Details of the person who took the money
+Phone number: $scammer_phone
+UPI ID or account: $scammer_upi
+
+What happened
+$story
+
+Proof I have
+$proof
+
+1930 / online complaint number: ______________
+
+Please register my complaint, take the necessary action, and give me a copy or a complaint number.
+
+Yours faithfully,
+
+Signature: ______________
+Name: $name

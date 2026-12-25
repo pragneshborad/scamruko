@@ -34,10 +34,11 @@ flowchart TD
 | Find signs | `app/signs.py` | Asks the model twice, checks its answer | Built |
 | Decide | `app/decide.py` | Checks quotes, applies the decision table | Built |
 | Words | `app/texts.py` | Fixed sentences in three languages | Built |
-| Scam rules | `data/scam_rules.json` | Known scams and what to do | 5 of 15, sources missing |
+| Scam rules | `data/scam_rules.json` | Known scams and what to do | 16, each with an official source |
 | Limits | `app/limits.py` | Protects the credits | Built |
-| Complaint | `app/complaint.py` | Fills the draft from confirmed details | Planned |
-| Web app | `frontend/` | React screens, microphone, photo upload | Home and Result built |
+| Find details | `app/facts.py` | Copies amount, UTR, UPI ID from the story or screenshot | Built |
+| Complaint | `app/complaint.py`, `templates/` | Fills the letters from confirmed details | Built |
+| Web app | `frontend/` | React screens, microphone, photo upload | Built: Home, Result, After a loss |
 
 ## Checking a message
 

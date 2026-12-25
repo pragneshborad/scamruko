@@ -1,17 +1,35 @@
 import { useEffect, useRef, useState } from "react";
 import { AppError, checkText, readImage, readVoice, speakResult } from "./api";
-import type { CheckResult } from "./api";
+import type { CheckResult, Details } from "./api";
 import { Home } from "./Home";
-import { allowSound, playSound, replay, shrinkImage, stopSound } from "./media";
+import { Lost } from "./Lost";
+import { playSound, replay, shrinkImage, stopSound } from "./media";
 import { Result } from "./Result";
 import type { Voice } from "./Result";
+import { SAMPLE_TEXT } from "./samples";
 import { ERRORS, LANGUAGES, WORDS } from "./words";
 import type { ErrorCode, Lang } from "./words";
 
-export type Source = "heard" | "read" | "typed";
+export type Source = "heard" | "read" | "typed" | "sample";
 export type Step = "hearing" | "reading" | "checking";
+type Screen = "home" | "result" | "lost";
 
-const SAVED_LANGUAGE = "ruko-language";
+const SAVED_LANGUAGE = "scamruko-language";
+const NO_DETAILS: Details = {
+  name: "",
+  mobile: "",
+  email: "",
+  state: "",
+  dob: "",
+  bank: "",
+  amount: "",
+  when: "",
+  utr: "",
+  scammer_phone: "",
+  scammer_upi: "",
+  story: "",
+  proof: [],
+};
 
 function firstLanguage(): Lang {
   let saved: string | null = null;
@@ -26,13 +44,16 @@ function firstLanguage(): Lang {
 
 export function App() {
   const [lang, setLang] = useState(firstLanguage);
+  const [screen, setScreen] = useState<Screen>("home");
   const [text, setText] = useState("");
   const [source, setSource] = useState<Source>("typed");
   const [step, setStep] = useState<Step | null>(null);
   const [error, setError] = useState<ErrorCode | null>(null);
   const [result, setResult] = useState<CheckResult | null>(null);
   const [voice, setVoice] = useState<Voice>("preparing");
-  const run = useRef(0); // a new check, or leaving the result, makes older answers count for nothing
+  // Kept here, in the page's memory only, so pressing Back by mistake does not lose what the user filled in.
+  const [details, setDetails] = useState(NO_DETAILS);
+  const run = useRef(0); // a new check, or leaving the screen, makes older answers count for nothing
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -43,31 +64,51 @@ export function App() {
     }
   }, [lang]);
 
-  // The phone's Back button goes from the result to the first screen, not out of the app.
+  // The phone's Back button moves between our screens instead of leaving the app.
   useEffect(() => {
-    const goHome = () => {
+    history.replaceState("home", "");
+    const move = (event: PopStateEvent) => {
       run.current++;
       stopSound();
-      setResult(null);
+      setStep(null);
+      setScreen(event.state === "result" || event.state === "lost" ? event.state : "home");
     };
-    window.addEventListener("popstate", goHome);
-    return () => window.removeEventListener("popstate", goHome);
+    window.addEventListener("popstate", move);
+    return () => window.removeEventListener("popstate", move);
   }, []);
+
+  function open(next: Screen) {
+    history.pushState(next, "");
+    setScreen(next);
+  }
+
+  function openLost() {
+    run.current++;
+    stopSound();
+    setStep(null);
+    setError(null);
+    setVoice((old) => (old === "preparing" ? "missing" : old));
+    // A screenshot holds the scammer's words and a DEMO is made up, so only the user's own words are carried over.
+    if (source === "heard" || source === "typed") setDetails((old) => ({ ...old, story: old.story || text.trim() }));
+    open("lost");
+  }
 
   async function check(from: Source, getText: () => Promise<string>) {
     const id = ++run.current;
     setError(null);
     setSource(from);
     try {
-      if (from !== "typed") setStep(from === "heard" ? "hearing" : "reading");
+      if (from === "heard") setStep("hearing");
+      if (from === "read") setStep("reading");
       const words = await getText();
+      if (run.current !== id) return;
       setText(words);
       setStep("checking");
       const answer = await checkText(words, lang);
       if (run.current !== id) return;
       setVoice("preparing");
       setResult(answer);
-      history.pushState(null, "");
+      open("result");
       void speak(answer, id);
     } catch (problem) {
       if (run.current === id) setError(problem instanceof AppError ? problem.code : "failed");
@@ -88,7 +129,22 @@ export function App() {
     }
   }
 
-  if (result) {
+  if (screen === "lost") {
+    return (
+      <Lost
+        words={WORDS[lang]}
+        lang={lang}
+        details={details}
+        onDetails={setDetails}
+        onHome={() => {
+          setText("");
+          setResult(null);
+          open("home");
+        }}
+      />
+    );
+  }
+  if (screen === "result" && result) {
     return (
       <Result
         words={WORDS[lang]}
@@ -97,9 +153,13 @@ export function App() {
         source={source}
         voice={voice}
         onListen={() => void replay()}
+        onLost={openLost}
         onBack={(keepText) => {
           if (!keepText) setText("");
-          history.back();
+          stopSound();
+          run.current++;
+          setResult(null); // Back must not show an old result next to a changed message
+          open("home");
         }}
       />
     );
@@ -110,14 +170,18 @@ export function App() {
       lang={lang}
       onLang={setLang}
       text={text}
-      onText={setText}
+      onText={(changed) => {
+        setText(changed);
+        setSource("typed");
+      }}
       step={step}
       error={error && ERRORS[error][lang]}
       onError={setError}
-      onTap={allowSound}
       onVoice={(getWav) => void check("heard", async () => readVoice(await getWav()))}
       onPhoto={(file) => void check("read", async () => readImage(await shrinkImage(file)))}
-      onCheck={() => void check("typed", async () => text.trim())}
+      onCheck={() => void check(source === "sample" ? "sample" : "typed", async () => text.trim())}
+      onSample={(id) => void check("sample", async () => SAMPLE_TEXT[id][lang])}
+      onLost={openLost}
     />
   );
 }

@@ -10,7 +10,7 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from app.limits import MAX_AUDIO_BYTES, MAX_IMAGE_BYTES, MAX_JSON_BYTES
 
-BODY_LIMITS = {"/api/voice": MAX_AUDIO_BYTES, "/api/image": MAX_IMAGE_BYTES}
+BODY_LIMITS = {"/api/voice": MAX_AUDIO_BYTES, "/api/image": MAX_IMAGE_BYTES, "/api/payment": MAX_IMAGE_BYTES}
 
 SECURITY_HEADERS = {
     "content-security-policy": (

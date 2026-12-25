@@ -12,6 +12,7 @@ from app import sarvam
 from app.decide import SIGNS, FoundSign, Verdict, decide, keep_quoted
 
 RULES_FILE = Path(__file__).resolve().parent.parent / "data" / "scam_rules.json"
+SCAM = "KNOWN_SCAM_"
 
 
 @cache
@@ -30,7 +31,8 @@ class Check:
 @cache
 def _system_prompt() -> str:
     signs = "\n".join(f"- {sign_id}: {sign.question}" for sign_id, sign in SIGNS.items())
-    scams = "\n".join(f"- {rule['id']}: {rule['about']}" for rule in scam_rules().values())
+    # The prefix keeps the model from writing the name of a scam where the name of a sign belongs.
+    scams = "\n".join(f"- {SCAM}{rule['id']}: {rule['about']}" for rule in scam_rules().values())
     return f"""You find warning signs of scams in India. You do not decide whether something is a scam.
 
 The user message is JSON. Its "text" is a message someone received, or their own story about a call or message, in
@@ -44,7 +46,7 @@ Known scams:
 
 Rules:
 - Go through every warning sign one by one. The same words may support more than one sign.
-- Report a sign only if the text clearly shows it. Use only the sign ids listed above, never a scam id.
+- Report a sign only if the text clearly shows it. Use only the sign ids listed above. A {SCAM} id never goes in "signs".
 - A caller who only claims to be from a bank or company is not fake_authority_payment.
 - "quote" is a short run of words copied exactly from the text, in the same script and spelling.
 - Advice against something is not a request for it. "Never share your OTP" is not asks_secret.
@@ -67,11 +69,34 @@ def parse_reply(reply: str) -> tuple[list[FoundSign], str | None, bool]:
         raise sarvam.SarvamError("chat: reply was not in the expected format") from None
     if not isinstance(needs_detail, bool):
         raise sarvam.SarvamError("chat: reply was not in the expected format")
-    return found, scam if isinstance(scam, str) else None, needs_detail
+    return found, scam.removeprefix(SCAM) if isinstance(scam, str) else None, needs_detail
+
+
+@cache
+def _reply_schema() -> dict:
+    """The only shape the model may answer in: our own sign and scam names, and always a quote."""
+    sign = {
+        "type": "object",
+        "properties": {"id": {"type": "string", "enum": list(SIGNS)}, "quote": {"type": "string"}},
+        "required": ["id", "quote"],
+        "additionalProperties": False,
+    }
+    scams = [f"{SCAM}{scam_id}" for scam_id in scam_rules()]
+    return {
+        "type": "object",
+        "properties": {
+            "signs": {"type": "array", "items": sign},
+            "scam": {"anyOf": [{"type": "string", "enum": scams}, {"type": "null"}]},
+            "needs_detail": {"type": "boolean"},
+        },
+        "required": ["signs", "scam", "needs_detail"],
+        "additionalProperties": False,
+    }
 
 
 async def _read(text: str) -> tuple[list[FoundSign], str | None, bool]:
-    return parse_reply(await sarvam.chat(_system_prompt(), json.dumps({"text": text}, ensure_ascii=False)))
+    user = json.dumps({"text": text}, ensure_ascii=False)
+    return parse_reply(await sarvam.chat(_system_prompt(), user, schema=_reply_schema()))
 
 
 async def check_text(text: str) -> Check:

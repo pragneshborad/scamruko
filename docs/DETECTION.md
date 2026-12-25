@@ -2,7 +2,7 @@
 
 1. Turn the input into text (Saaras for voice, Sarvam Vision for screenshots).
 2. `sarvam-105b-conversations` answers fixed yes/no questions about warning signs and returns JSON with an exact quote for each "yes".
-3. Our code drops any sign whose quote is not in the input.
+3. Our code drops any sign whose quote is not in the input. `asks_secret` also needs a word such as OTP, PIN or card in it.
 4. Our code decides the result from the table below.
 5. The matching scam rule supplies the advice, which is shown and spoken.
 
@@ -10,12 +10,13 @@
 
 | ID | Sign | Strength |
 |---|---|---|
-| `asks_secret` | Asks for an OTP, PIN, CVV or password | very strong |
+| `asks_secret` | Asks for an OTP, PIN, CVV, card number or password | very strong |
 | `pay_to_receive` | Scan a QR or enter a PIN to receive money | very strong |
 | `fake_authority_payment` | "Police", "CBI" or similar demands money on a call | very strong |
-| `screen_share` | Asks to install a screen-sharing app | very strong |
+| `screen_share` | Asks to install a screen-sharing app or an app file (APK) | very strong |
+| `advance_fee` | Fee first for a job, loan, prize or refund | very strong |
+| `sure_profit` | Promises certain profit from an investment | very strong |
 | `pay_to_keep` | Demands money to update KYC or keep an account, SIM or service running | strong |
-| `advance_fee` | Fee first for a job, loan or prize | strong |
 | `talks_to_checker` | The message gives orders to the app that checks it | strong |
 | `fear_or_hurry` | Creates fear or hurry | weak |
 | `unknown_contact` | Unknown number or strange link | weak |
@@ -36,19 +37,28 @@ If the API fails or returns invalid JSON, say the check could not be completed. 
 
 ## Scam rules file
 
-`data/scam_rules.json` will hold about 15 scams: name, signs, truth, what to do now, official source link.
-Every rule needs a real source (I4C, RBI, 1930, or similar) that has been opened and read.
+`data/scam_rules.json` holds 16 scams: what it is, what to do now, and an official source. Each source (RBI, SEBI, TRAI,
+I4C or another ministry through PIB) was opened and read on 25 Dec 2026, and `says` is an exact line from it.
 
-Planned: fake KYC, digital arrest, electricity cut-off, fake job, courier parcel, lottery, loan app,
-QR to receive money, screen sharing, fake customer care, investment group, family emergency, fake refund,
-SIM or number blocking, fake online seller.
+One source is weaker: the electricity notice is about fake electricity KYC messages and app files. It does not describe
+the "power will be cut tonight" message in those words.
 
 ## Testing
 
-`data/test_messages.json`: 15 scams and 15 genuine messages. Report two numbers separately:
+Run `venv/bin/python -m scripts.score`. Result on 25 Dec 2026, all messages written by us, in Hindi, Gujarati, English
+and Hindi in English letters:
 
-- Missed scams (more dangerous)
-- False alarms
+| Messages | Count | Looks like a scam | Not sure | No signs found |
+|---|---|---|---|---|
+| Scams | 29 | 26 | 3 | **0 missed** |
+| Genuine | 26 | **0 false alarms** | 0 | 26 |
+
+Read these numbers with care:
+
+- We wrote the messages ourselves and changed the signs after seeing some results. Real messages will be harder.
+- On the 8 scams in `fresh_messages.json`, seen for the first time, 7 were called scams and 1 was "Not sure".
+- The model varies a little between runs, so one or two results can move between "scam" and "Not sure".
+- The result can be right while one of the listed reasons does not fit well.
 
 ## What it cannot know
 

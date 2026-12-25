@@ -6,6 +6,7 @@ Counts live in memory, so they start again when the server restarts, and the ser
 from __future__ import annotations
 
 import ipaddress
+import os
 import time
 from collections import deque
 from collections.abc import Callable, Mapping
@@ -92,12 +93,15 @@ class Counter:
 def visitor_id(peer: str | None, headers: Mapping[str, str]) -> str:
     """The visitor's internet address, used only for counting and never logged.
 
-    Through the tunnel every request arrives from this computer, so the real address is in Cloudflare's header.
-    That header is believed only when the request came from this computer: anyone else could make it up.
+    Through the tunnel every request arrives from this computer, and on Render from Render's own proxy. In both cases
+    Cloudflare stands in front and puts the real address in its header. Anywhere else the header could be made up, so
+    it is not believed. On Render without the header, everyone shares one count, which keeps the credits protected.
     """
     address = peer or "unknown"
     try:
-        if ipaddress.ip_address(address).is_loopback:
+        if os.environ.get("RENDER") == "true":
+            address = headers.get("cf-connecting-ip", "unknown").strip()
+        elif ipaddress.ip_address(address).is_loopback:
             address = headers.get("cf-connecting-ip", address).strip()
         ip = ipaddress.ip_address(address)
     except ValueError:

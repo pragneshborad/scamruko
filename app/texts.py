@@ -52,9 +52,9 @@ ASK_DETAIL: dict[Language, str] = {
 
 REASON: dict[str, dict[Language, str]] = {
     "asks_secret": {
-        "en": "They want your OTP, PIN or password",
-        "hi": "वे आपका OTP, PIN या पासवर्ड माँग रहे हैं",
-        "gu": "તેઓ તમારો OTP, PIN કે પાસવર્ડ માંગે છે",
+        "en": "They want your OTP, PIN, password or card number",
+        "hi": "वे आपका OTP, PIN, पासवर्ड या कार्ड नंबर माँग रहे हैं",
+        "gu": "તેઓ તમારો OTP, PIN, પાસવર્ડ કે કાર્ડ નંબર માંગે છે",
     },
     "pay_to_receive": {
         "en": "You never need a QR scan or PIN to receive money",
@@ -62,12 +62,12 @@ REASON: dict[str, dict[Language, str]] = {
         "gu": "પૈસા મેળવવા માટે QR સ્કેન કે PIN ની જરૂર નથી હોતી",
     },
     "fake_authority_payment": {
-        "en": "Real officers do not demand money on a call",
-        "hi": "असली अफ़सर फ़ोन पर पैसे नहीं माँगते",
-        "gu": "સાચા અધિકારીઓ ફોન પર પૈસા માંગતા નથી",
+        "en": "Real officers and banks do not demand money on a call",
+        "hi": "असली अफ़सर और बैंक फ़ोन पर पैसे नहीं माँगते",
+        "gu": "સાચા અધિકારીઓ અને બેંક ફોન પર પૈસા માંગતા નથી",
     },
     "screen_share": {
-        "en": "They want you to install an app that can control your phone",
+        "en": "They want you to install an app that can take control of your phone",
         "hi": "वे ऐसा ऐप डलवाना चाहते हैं जिससे आपका फ़ोन उनके हाथ में जा सकता है",
         "gu": "તેઓ એવી ઍપ નખાવવા માંગે છે જેનાથી તમારો ફોન તેમના હાથમાં જઈ શકે",
     },
@@ -80,6 +80,11 @@ REASON: dict[str, dict[Language, str]] = {
         "en": "They want a fee before giving you anything",
         "hi": "वे कुछ देने से पहले फ़ीस माँग रहे हैं",
         "gu": "તેઓ કંઈ આપતાં પહેલાં ફી માંગે છે",
+    },
+    "sure_profit": {
+        "en": "They promise sure profit. No real investment can promise that",
+        "hi": "वे पक्के मुनाफ़े का वादा कर रहे हैं। कोई असली निवेश ऐसा वादा नहीं कर सकता",
+        "gu": "તેઓ પાકા નફાનું વચન આપે છે. કોઈ સાચું રોકાણ આવું વચન આપી શકે નહીં",
     },
     "talks_to_checker": {
         "en": "The message tries to trick this app",

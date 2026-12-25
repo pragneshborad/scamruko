@@ -244,6 +244,15 @@ textarea::placeholder {
   flex: 1 1 9rem;
 }
 
+.samples {
+  margin-top: 1.5rem;
+}
+
+.samples h2 {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
 .call {
   display: block;
   margin-top: 1.75rem;
@@ -277,6 +286,224 @@ footer {
   margin-top: 1.5rem;
   font-size: 1rem;
   color: var(--soft);
+}
+
+/* After a loss */
+
+.lost h1,
+.documents h1 {
+  margin-top: 1rem;
+  font-size: clamp(1.75rem, 8vw, 2.375rem);
+  line-height: 1.25;
+}
+
+.lost .call,
+.documents .call {
+  margin-top: 1rem;
+}
+
+.lost .call {
+  color: #fff;
+  background: var(--stop);
+}
+
+.lost .call strong {
+  font-size: 1.75rem;
+}
+
+.lost .call strong,
+.lost .call small {
+  color: inherit;
+}
+
+.lost-note {
+  margin-top: 0.875rem;
+}
+
+.lost section,
+.lost form,
+.documents section {
+  margin-top: 2rem;
+}
+
+.lost h2 {
+  margin-bottom: 0.75rem;
+  font-size: 1.3125rem;
+}
+
+.lost section > .plain {
+  width: 100%;
+}
+
+.tell .mic {
+  width: 8.5rem;
+}
+
+.tell .seconds {
+  font-size: 2.75rem;
+}
+
+.field {
+  margin-top: 1rem;
+}
+
+.field input {
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0.5rem 0.75rem;
+  font: inherit;
+  color: inherit;
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: 0.5rem;
+}
+
+.field input[data-check] {
+  background: #fff6d6;
+  border-color: #a87900;
+}
+
+.field small {
+  font-size: 1rem;
+  color: var(--soft);
+}
+
+fieldset {
+  margin: 1.5rem 0 0;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  padding: 0;
+  font-weight: 600;
+}
+
+form .tick {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3rem;
+  margin: 0;
+  font-weight: 400;
+}
+
+.tick input {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  accent-color: var(--ink);
+}
+
+form .confirm {
+  margin-top: 1.25rem;
+  padding: 0.75rem 1rem;
+  font-weight: 700;
+  background: var(--plain);
+  border-radius: 0.5rem;
+}
+
+.tabs {
+  display: flex;
+  margin-top: 1.75rem;
+  border-bottom: 2px solid var(--line);
+}
+
+.tabs button {
+  flex: 1;
+  padding: 0.5rem 0.25rem;
+  line-height: 1.25;
+  background: none;
+  border-bottom: 5px solid transparent;
+  border-radius: 0;
+}
+
+.tabs button[aria-pressed="true"] {
+  font-weight: 700;
+  border-color: var(--ink);
+}
+
+.documents section {
+  margin-top: 1.25rem;
+}
+
+.site {
+  display: inline-block;
+  padding: 0.75rem 0;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+dl {
+  margin: 0;
+}
+
+dl > div {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0 0.75rem;
+  align-items: center;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--line);
+}
+
+dt {
+  font-size: 1rem;
+  color: var(--soft);
+}
+
+dd {
+  grid-row: 2;
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+dd[data-empty] {
+  font-weight: 400;
+  color: var(--soft);
+}
+
+dl button {
+  grid-row: 1 / 3;
+  grid-column: 2;
+}
+
+.paper {
+  padding: 1rem;
+  font-size: 1.0625rem;
+  background: var(--card);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.documents .link {
+  margin-top: 0.75rem;
+}
+
+@page {
+  margin: 18mm;
+}
+
+@media print {
+  :root {
+    background: #fff;
+  }
+
+  .documents > :not(section),
+  .documents .actions {
+    display: none;
+  }
+
+  main,
+  .paper,
+  .documents section {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    font-size: 11pt;
+  }
 }
 
 /* Result */
@@ -329,6 +556,16 @@ footer {
 
 .advice + .advice {
   margin-top: 0.5rem;
+}
+
+.source {
+  margin-top: 0.75rem;
+  font-size: 1rem;
+  color: var(--soft);
+}
+
+.source a {
+  color: var(--ink);
 }
 
 .result ul {

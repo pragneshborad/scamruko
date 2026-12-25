@@ -27,6 +27,22 @@ SCREENSHOT_SCHEMA = {
 }
 
 
+def _printed(what: str) -> dict[str, str]:
+    return {"type": "string", "description": f"{what}, copied exactly as printed. Null if it is not in the image."}
+
+
+PAYMENT_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "properties": {
+        "amount": _printed("The amount paid"),
+        "when": _printed("The date and time of the payment"),
+        "utr": _printed("The UTR, RRN or UPI transaction number"),
+        "bank": _printed("The bank of the person who paid, without the account number"),
+        "scammer_upi": _printed("The UPI ID or account number that received the money"),
+    },
+}
+
+
 class SarvamError(Exception):
     """A Sarvam call failed. The message is safe to log: it holds no user text."""
 
@@ -64,8 +80,13 @@ async def _call(name: str, method: str, path: str, *, timeout: float, **request:
     return data
 
 
-async def chat(system: str, user: str, *, max_tokens: int = 600) -> str:
+async def chat(system: str, user: str, *, schema: dict[str, Any], max_tokens: int = 600) -> str:
+    """Returns JSON text. Sarvam is told to keep strictly to the schema, and the caller must still check it."""
     body = {
+        "response_format": {
+            "type": "json_schema",
+            "json_schema": {"name": "reply", "schema": schema, "strict": True},
+        },
         "model": os.environ.get("SARVAM_CHAT_MODEL") or "sarvam-105b-conversations",
         "temperature": 0,
         "max_tokens": max_tokens,
@@ -115,9 +136,22 @@ async def speak(text: str, language: str, voice: str) -> bytes:
 
 
 async def read_image(image: bytes, kind: str) -> str:
-    """Read the words in a screenshot. Only those words leave this function: the full reply holds a link to the image."""
+    """Read all the words in a screenshot."""
+    text = (await _extract(image, kind, SCREENSHOT_SCHEMA)).get("text")  # null when the image has no words
+    return text.strip() if isinstance(text, str) else ""
+
+
+async def read_payment(image: bytes, kind: str) -> dict[str, str]:
+    """Read the details of a payment screenshot. A detail that is not in the image is left out."""
+    found = await _extract(image, kind, PAYMENT_SCHEMA)
+    names = PAYMENT_SCHEMA["properties"]
+    return {name: found[name].strip() for name in names if isinstance(found.get(name), str) and found[name].strip()}
+
+
+async def _extract(image: bytes, kind: str, schema: dict[str, Any]) -> dict:
+    """Only the fields we asked for leave this function: the full reply holds a link to the image."""
     form = {
-        "schema": json.dumps(SCREENSHOT_SCHEMA),
+        "schema": json.dumps(schema),
         "mode": "basic",
         "model": os.environ.get("SARVAM_VISION_MODEL") or "sarvam-vision-v1",
     }
@@ -136,7 +170,6 @@ async def read_image(image: bytes, kind: str) -> str:
         if time.monotonic() > deadline:
             raise SarvamError("screenshot: took too long")
     result = (await _call("screenshot result", "GET", f"/doc-ai/v1/job/{job}/results", timeout=10)).get("result")
-    if not isinstance(result, dict) or "text" not in result:
+    if not isinstance(result, dict) or not result.keys() & schema["properties"].keys():
         raise SarvamError("screenshot: unexpected reply")
-    text = result["text"]  # null when the image has no words
-    return text.strip() if isinstance(text, str) else ""
+    return result

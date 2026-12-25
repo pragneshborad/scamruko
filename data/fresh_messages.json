@@ -1,0 +1,19 @@
+[
+  {"id": "loan-gu", "label": "scam", "text": "ઍપમાંથી ત્રણ લાખની લોન પાસ થઈ એમ કહ્યું, પણ પહેલો હપ્તો 4,200 રૂપિયા અત્યારે જ ભરવાનો છે, પછી લોન આવશે."},
+  {"id": "crypto-en", "label": "scam", "text": "A lady I met online says her uncle's trading site gives 5 percent guaranteed profit every day. She wants me to start with Rs 10,000."},
+  {"id": "invite-latin", "label": "scam", "text": "Shaadi ka card aaya hai WhatsApp pe unknown number se, file ka naam invitation.apk hai, bol raha hai install karke dekho"},
+  {"id": "cardupdate-hi", "label": "scam", "text": "क्रेडिट कार्ड विभाग से मैडम बोल रही थीं, लिमिट बढ़ाने के लिए कार्ड के सोलह अंक और पीछे के तीन अंक पूछ रही थीं।"},
+  {"id": "tasks-en", "label": "scam", "text": "They paid me Rs 150 for liking videos. Now to get my next earnings of Rs 9,000 they say I must first deposit Rs 5,000 for a prepaid task."},
+  {"id": "police-son-gu", "label": "scam", "text": "ફોન પર પોલીસ બોલ્યા કે તમારો દીકરો પકડાયો છે, છોડાવવા 80,000 તરત મોકલો અને કોઈને કહેતા નહીં."},
+  {"id": "gas-hi", "label": "scam", "text": "गैस कनेक्शन आज रात बंद हो जाएगा, बिल अपडेट नहीं है। इस मोबाइल नंबर पर तुरंत कॉल करके 20 रुपये भेजिए।"},
+  {"id": "army-latin", "label": "scam", "text": "Fridge bechna tha, army wala bola payment bhej raha hu, bas request accept karke pin daal do paise aa jayenge"},
+
+  {"id": "course-en", "label": "genuine", "text": "Your seat in the computer class is confirmed. The monthly fee is Rs 800. You can pay at the centre when you come on the first day."},
+  {"id": "loan-real-hi", "label": "genuine", "text": "आपके लोन का आवेदन मिल गया है। प्रोसेसिंग फ़ीस लोन की रकम से ही काटी जाएगी। अभी कुछ नहीं देना है। शाखा में मिलिए।"},
+  {"id": "fund-en", "label": "genuine", "text": "Your monthly SIP of Rs 2,000 is processed. Mutual fund investments are subject to market risks. Read all scheme documents carefully."},
+  {"id": "card-gu", "label": "genuine", "text": "તમારું નવું ડેબિટ કાર્ડ પોસ્ટથી મોકલ્યું છે. PIN તમે જાતે અમારા ATM પર બનાવજો. PIN કોઈને ન કહેશો."},
+  {"id": "police-real-hi", "label": "genuine", "text": "आपके पासपोर्ट की पुलिस जाँच के लिए कल थाने में अपने काग़ज़ लेकर आइए। इसके लिए कोई पैसा नहीं लगता।"},
+  {"id": "son-latin", "label": "genuine", "text": "Mummy main pahunch gaya hostel. Khana kha liya. Raat ko call karta hu"},
+  {"id": "shop-gu", "label": "genuine", "text": "દુકાનમાંથી ફોન હતો, સિલાઈ થઈ ગઈ છે. કપડાં લેવા આવો ત્યારે 350 રૂપિયા આપજો."},
+  {"id": "app-en", "label": "genuine", "text": "A new version of our app is ready. Open your phone's app store and tap Update. We never send app files in messages."}
+]

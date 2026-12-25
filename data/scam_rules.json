@@ -1,8 +1,12 @@
 [
   {
     "id": "fake_kyc",
-    "about": "A caller or message says KYC has expired or an account will close, and wants money, an OTP or a link opened.",
-    "source": null,
+    "about": "A caller or message says KYC has expired or an account or card will be blocked, and wants money, an OTP or a link opened.",
+    "source": {
+      "name": "RBI, BE(A)WARE booklet, Part A, 2. Vishing calls",
+      "url": "https://www.rbi.org.in/commonperson/Upload/english/Content/PDFs/English%20BEAWARE.pdf",
+      "says": "any genuine entity never ask customers to share confidential information such as username / password / card details / CVV / OTP"
+    },
     "advice": {
       "en": "Cut the call. Call the number printed on your bank card and ask them.",
       "hi": "कॉल काट दीजिए। अपने बैंक कार्ड पर छपे नंबर पर कॉल करके पूछिए।",
@@ -12,7 +16,11 @@
   {
     "id": "digital_arrest",
     "about": "Someone posing as police, CBI, customs or a court threatens arrest on a phone or video call and wants money.",
-    "source": null,
+    "source": {
+      "name": "TRAI advisory, PIB, 6 Aug 2025",
+      "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2153153",
+      "says": "No regulatory body conducts investigations or collects payments through phone calls, messaging apps, or video platforms."
+    },
     "advice": {
       "en": "Cut the call. Do not send money. Tell your family, and call 1930.",
       "hi": "कॉल काट दीजिए। पैसे मत भेजिए। अपने परिवार को बताइए और 1930 पर कॉल कीजिए।",
@@ -20,9 +28,27 @@
     }
   },
   {
+    "id": "parcel",
+    "about": "A caller says a parcel in the person's name holds drugs or illegal goods, and wants money to close the case.",
+    "source": {
+      "name": "Ministry of Home Affairs alert, PIB, 14 May 2024",
+      "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2020570",
+      "says": "the victim has sent or is the intended recipient of a parcel, which contains illegal goods, drugs, fake passports or any other contraband item"
+    },
+    "advice": {
+      "en": "Cut the call. There is no such case to settle on the phone. Call 1930 and report it.",
+      "hi": "कॉल काट दीजिए। फ़ोन पर पैसे देकर कोई केस बंद नहीं होता। 1930 पर कॉल करके बताइए।",
+      "gu": "ફોન કાપી નાખો. ફોન પર પૈસા આપીને કોઈ કેસ બંધ થતો નથી. 1930 પર ફોન કરીને જણાવો."
+    }
+  },
+  {
     "id": "electricity_cut",
-    "about": "A message says electricity will be cut soon and gives a personal number to call or pay.",
-    "source": null,
+    "about": "A message says electricity will be cut soon or the electricity account needs an update, and gives a personal number, link or app.",
+    "source": {
+      "name": "Department of Telecommunications, PIB, 17 Jun 2024",
+      "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2025970",
+      "says": "fraudsters using SMS & WhatsApp messages related to electricity KYC updates and malicious APK files"
+    },
     "advice": {
       "en": "Do not call that number. Use the number printed on your electricity bill.",
       "hi": "उस नंबर पर कॉल मत कीजिए। अपने बिजली के बिल पर छपे नंबर पर कॉल कीजिए।",
@@ -30,9 +56,27 @@
     }
   },
   {
+    "id": "sim_block",
+    "about": "A caller or message says the mobile number or SIM will be blocked or disconnected unless the person acts now.",
+    "source": {
+      "name": "TRAI warning, PIB, 21 Aug 2024",
+      "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2047369",
+      "says": "TRAI does not initiate communication with customers regarding mobile number disconnection through messages or otherwise"
+    },
+    "advice": {
+      "en": "Cut the call. Ask your mobile company at its own shop or official customer care.",
+      "hi": "कॉल काट दीजिए। अपनी मोबाइल कंपनी की दुकान या असली कस्टमर केयर से पूछिए।",
+      "gu": "ફોન કાપી નાખો. તમારી મોબાઇલ કંપનીની દુકાન કે સાચા કસ્ટમર કેરમાં પૂછો."
+    }
+  },
+  {
     "id": "qr_receive",
-    "about": "A buyer, refund agent or stranger says to scan a QR code or enter a UPI PIN to receive money.",
-    "source": null,
+    "about": "A buyer, refund agent or stranger says to scan a QR code, approve a request or enter a UPI PIN to receive money.",
+    "source": {
+      "name": "RBI, BE(A)WARE booklet, Part A, 9. Scam through QR code scan",
+      "url": "https://www.rbi.org.in/commonperson/Upload/english/Content/PDFs/English%20BEAWARE.pdf",
+      "says": "Never scan any QR code to receive money."
+    },
     "advice": {
       "en": "Do not scan the code or enter your PIN. A PIN is for sending money, not for receiving it.",
       "hi": "QR स्कैन मत कीजिए और PIN मत डालिए। PIN पैसे भेजने के लिए होता है, पाने के लिए नहीं।",
@@ -40,13 +84,143 @@
     }
   },
   {
-    "id": "fee_first",
-    "about": "A job, loan, prize or refund is promised, but a fee or deposit must be paid first.",
-    "source": null,
+    "id": "screen_share",
+    "about": "Someone asks the person to install a screen-sharing or remote-control app to fix a problem or get money back.",
+    "source": {
+      "name": "RBI, BE(A)WARE booklet, Part A, 6. Frauds using screen sharing app",
+      "url": "https://www.rbi.org.in/commonperson/Upload/english/Content/PDFs/English%20BEAWARE.pdf",
+      "says": "Fraudsters trick the customer to download a screen sharing app."
+    },
     "advice": {
-      "en": "Do not pay the fee. Contact the company yourself, using its official website.",
-      "hi": "फ़ीस मत दीजिए। कंपनी की असली वेबसाइट से खुद संपर्क कीजिए।",
-      "gu": "ફી ન ભરો. કંપનીની સાચી વેબસાઇટ પરથી તમે જાતે સંપર્ક કરો."
+      "en": "Do not install the app. If you already did, remove it and call your bank.",
+      "hi": "वह ऐप मत डालिए। डाल दिया है तो हटाइए और अपने बैंक को कॉल कीजिए।",
+      "gu": "એ ઍપ ન નાખો. નાખી દીધી હોય તો કાઢી નાખો અને તમારી બેંકને ફોન કરો."
+    }
+  },
+  {
+    "id": "app_file",
+    "about": "A message sends an app file (APK) or a link to install an app, for a bill, traffic fine, invitation or bank update.",
+    "source": {
+      "name": "RBI, BE(A)WARE booklet, Part A, 4. Unknown mobile apps",
+      "url": "https://www.rbi.org.in/commonperson/Upload/english/Content/PDFs/English%20BEAWARE.pdf",
+      "says": "Never download an application from any unverified / unknown sources"
+    },
+    "advice": {
+      "en": "Do not open the file. Delete it. Install apps only from your phone's own app store.",
+      "hi": "वह फ़ाइल मत खोलिए। उसे मिटा दीजिए। ऐप सिर्फ़ फ़ोन के अपने ऐप स्टोर से डालिए।",
+      "gu": "એ ફાઇલ ન ખોલો. તેને કાઢી નાખો. ઍપ ફક્ત ફોનના પોતાના ઍપ સ્ટોરમાંથી નાખો."
+    }
+  },
+  {
+    "id": "fake_job",
+    "about": "A job or work-from-home offer asks for money first, for registration, training, a laptop or paid tasks.",
+    "source": {
+      "name": "RBI, BE(A)WARE booklet, Part A, 13. Online job fraud",
+      "url": "https://www.rbi.org.in/commonperson/Upload/english/Content/PDFs/English%20BEAWARE.pdf",
+      "says": "a genuine company offering a job will never ask for money for offering the job"
+    },
+    "advice": {
+      "en": "Do not pay. A real company does not take money to give a job.",
+      "hi": "पैसे मत दीजिए। असली कंपनी नौकरी देने के लिए पैसे नहीं लेती।",
+      "gu": "પૈસા ન આપો. સાચી કંપની નોકરી આપવા પૈસા લેતી નથી."
+    }
+  },
+  {
+    "id": "lottery",
+    "about": "The person is told they won a lottery, prize or gift, and must pay a tax or fee or give bank details to get it.",
+    "source": {
+      "name": "RBI, BE(A)WARE booklet, Part A, 12. Lottery fraud",
+      "url": "https://www.rbi.org.in/commonperson/Upload/english/Content/PDFs/English%20BEAWARE.pdf",
+      "says": "Do not make payments or share secure credentials in response to any lottery calls / emails."
+    },
+    "advice": {
+      "en": "Do not pay any tax or fee. Nobody gives away money like this. Do not reply.",
+      "hi": "कोई टैक्स या फ़ीस मत दीजिए। ऐसे कोई पैसे नहीं बाँटता। जवाब मत दीजिए।",
+      "gu": "કોઈ ટેક્સ કે ફી ન ભરો. આવી રીતે કોઈ પૈસા આપતું નથી. જવાબ ન આપો."
+    }
+  },
+  {
+    "id": "loan_fee",
+    "about": "A loan is offered or approved, but a processing fee, tax or first instalment must be paid before the loan comes.",
+    "source": {
+      "name": "RBI, BE(A)WARE booklet, Part B, 1. Fake advertisements for loans",
+      "url": "https://www.rbi.org.in/commonperson/Upload/english/Content/PDFs/English%20BEAWARE.pdf",
+      "says": "Never pay any processing fee in advance"
+    },
+    "advice": {
+      "en": "Do not pay the fee. A real bank does not ask for a fee before giving the loan.",
+      "hi": "फ़ीस मत दीजिए। असली बैंक लोन देने से पहले फ़ीस नहीं माँगता।",
+      "gu": "ફી ન ભરો. સાચી બેંક લોન આપતાં પહેલાં ફી માંગતી નથી."
+    }
+  },
+  {
+    "id": "customer_care",
+    "about": "The person called a customer care number found on the internet, or an unknown customer care agent asks for card details, an OTP or a payment.",
+    "source": {
+      "name": "I4C, Ministry of Home Affairs, advisory 150, 21 Mar 2022",
+      "url": "https://cybercrime.gov.in/assets/learning-corner/advisory/pdf/Cybercriminals%20using%20Fake%20Customer.pdf",
+      "says": "Always refer official bank/company website for authentic customer care numbers."
+    },
+    "advice": {
+      "en": "Cut the call. Take the customer care number only from the company's own website or app.",
+      "hi": "कॉल काट दीजिए। कस्टमर केयर का नंबर सिर्फ़ कंपनी की अपनी वेबसाइट या ऐप से लीजिए।",
+      "gu": "ફોન કાપી નાખો. કસ્ટમર કેરનો નંબર ફક્ત કંપનીની પોતાની વેબસાઇટ કે ઍપમાંથી લો."
+    }
+  },
+  {
+    "id": "investment",
+    "about": "A WhatsApp or Telegram group, expert or app promises sure profit from shares, crypto or trading.",
+    "source": {
+      "name": "SEBI press release 65/2026, 22 Oct 2026",
+      "url": "https://www.sebi.gov.in/sebi_data/attachdocs/oct-2026/1792675550417.pdf",
+      "says": "not join invitation-only WhatsApp groups run by unknown persons"
+    },
+    "advice": {
+      "en": "Do not send money. Leave the group. Check the person or company on SEBI's website first.",
+      "hi": "पैसे मत भेजिए। उस ग्रुप से निकल जाइए। पहले SEBI की वेबसाइट पर उनका नाम जाँचिए।",
+      "gu": "પૈસા ન મોકલો. એ ગ્રુપમાંથી નીકળી જાઓ. પહેલાં SEBI ની વેબસાઇટ પર તેમનું નામ તપાસો."
+    }
+  },
+  {
+    "id": "family_emergency",
+    "about": "Someone says they are a relative or friend, or that a relative is in trouble, and needs money urgently from a new number or account.",
+    "source": {
+      "name": "RBI, BE(A)WARE booklet, Part A, 10. Impersonation on social media",
+      "url": "https://www.rbi.org.in/commonperson/Upload/english/Content/PDFs/English%20BEAWARE.pdf",
+      "says": "Always verify the genuineness of a fund request from a friend / relative by confirming through a phone call / physical meeting"
+    },
+    "advice": {
+      "en": "Do not pay yet. Call that person on their old number, or ask someone in the family.",
+      "hi": "अभी पैसे मत दीजिए। उस व्यक्ति को उसके पुराने नंबर पर कॉल कीजिए, या परिवार में किसी से पूछिए।",
+      "gu": "હમણાં પૈસા ન આપો. એ વ્યક્તિને તેના જૂના નંબર પર ફોન કરો, અથવા પરિવારમાં કોઈને પૂછો."
+    }
+  },
+  {
+    "id": "fake_booking",
+    "about": "An unknown online seller, hotel, taxi or travel page wants the money in advance, often for a very cheap offer.",
+    "source": {
+      "name": "I4C alert, PIB, 19 Apr 2025",
+      "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2122832",
+      "says": "Always verify the authenticity of websites before making any payments."
+    },
+    "advice": {
+      "en": "Do not pay in advance. Find the company's official website yourself and check there.",
+      "hi": "पहले से पैसे मत दीजिए। कंपनी की असली वेबसाइट खुद खोजकर वहाँ जाँचिए।",
+      "gu": "અગાઉથી પૈસા ન આપો. કંપનીની સાચી વેબસાઇટ જાતે શોધીને ત્યાં તપાસો."
+    }
+  },
+  {
+    "id": "fake_refund",
+    "about": "A message or caller promises a tax, order or bill refund if the person opens a link or gives bank details.",
+    "source": {
+      "name": "Income Tax Department, PIB, 8 May 2019",
+      "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1571730",
+      "says": "asking them to submit a refund request by following the link provided in the email/SMS"
+    },
+    "advice": {
+      "en": "Do not open the link. Check for a refund only on the official website or app.",
+      "hi": "वह लिंक मत खोलिए। रिफ़ंड सिर्फ़ असली वेबसाइट या ऐप पर देखिए।",
+      "gu": "એ લિંક ન ખોલો. રિફંડ ફક્ત સાચી વેબસાઇટ કે ઍપ પર જુઓ."
     }
   }
 ]

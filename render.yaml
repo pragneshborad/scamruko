@@ -1,0 +1,18 @@
+# Hosting on Render: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: scamruko
+    runtime: python
+    plan: free # without this line Render picks a paid plan
+    region: singapore # the closest one to India
+    buildCommand: pip install -r requirements.txt && npm --prefix frontend ci --include=dev && npm --prefix frontend run build
+    # One worker only: the usage limits are counted in memory, so a second process would double them.
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 1 --no-access-log --no-proxy-headers
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.3
+      - key: NODE_VERSION
+        value: 24.19.0
+      - key: SARVAM_API_KEY
+        sync: false # typed into Render's own page, never kept in this repo

@@ -9,6 +9,7 @@ export interface CheckResult {
   reasons: { sign: string; reason: string; quote: string }[];
   advice: string[];
   scam: string | null;
+  source: { name: string; url: string } | null;
   question: string | null;
 }
 
@@ -46,6 +47,40 @@ export async function readVoice(wav: Blob): Promise<string> {
 
 export async function readImage(image: Blob): Promise<string> {
   return (await (await post("/api/image", image)).json()).text;
+}
+
+export type FieldName =
+  | "name"
+  | "mobile"
+  | "email"
+  | "state"
+  | "dob"
+  | "bank"
+  | "amount"
+  | "when"
+  | "utr"
+  | "scammer_phone"
+  | "scammer_upi";
+export type Proof = "payment" | "messages" | "calls" | "statement";
+export type Facts = Partial<Record<FieldName, string>>;
+export type Details = Record<FieldName, string> & { story: string; proof: Proof[] };
+
+export interface Letters {
+  police: string;
+  bank: string;
+}
+
+export async function readPayment(image: Blob): Promise<Facts> {
+  return (await post("/api/payment", image)).json();
+}
+
+export async function findFacts(text: string): Promise<Facts> {
+  return (await post("/api/facts", { text })).json();
+}
+
+/** Called only after the user ticks "I have checked every detail". */
+export async function writeLetters(details: Details, language: Lang): Promise<Letters> {
+  return (await post("/api/letters", { details, confirmed: true, language })).json();
 }
 
 export async function checkText(text: string, language: Lang): Promise<CheckResult> {

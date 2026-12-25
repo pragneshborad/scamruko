@@ -1,0 +1,36 @@
+Date: ______________
+
+To,
+The Branch Manager
+$bank
+______________
+
+Subject: Fraud payment of $amount, UTR $utr
+
+Sir / Madam,
+
+A payment made from my account was part of a fraud. I am reporting it to the bank.
+
+Name: $name
+Mobile linked to the account: $mobile
+Account number (last 4 digits only): ______________
+Amount: $amount
+Date and time: $when
+UTR / transaction number: $utr
+Paid to (UPI ID or account): $scammer_upi
+
+What happened
+$story
+
+I request the bank to:
+1. Record this payment as a fraud complaint.
+2. Contact the receiving bank and ask it to hold the money, if it is still there.
+3. Protect my account from more payments of this kind.
+4. Give me a written complaint number and tell me the next steps.
+
+1930 / online complaint number: ______________
+
+Yours faithfully,
+
+Signature: ______________
+Name: $name

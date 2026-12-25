@@ -14,10 +14,11 @@ interface Props {
   voice: Voice;
   onListen: () => void;
   onBack: (keepText: boolean) => void;
+  onLost: () => void;
 }
 
 /** Quotes and the message are shown as plain text, so nothing inside them can act as a link or as code. */
-export function Result({ words, result, text, source, voice, onListen, onBack }: Props) {
+export function Result({ words, result, text, source, voice, onListen, onBack, onLost }: Props) {
   const title = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -45,6 +46,14 @@ export function Result({ words, result, text, source, voice, onListen, onBack }:
           </p>
         ))}
         {result.question && <p className="advice">{result.question}</p>}
+        {result.source && (
+          <p className="source">
+            {words.official}{" "}
+            <a href={result.source.url} target="_blank" rel="noreferrer">
+              {result.source.name}
+            </a>
+          </p>
+        )}
       </section>
 
       {result.reasons.length > 0 && (
@@ -70,6 +79,9 @@ export function Result({ words, result, text, source, voice, onListen, onBack }:
       </section>
 
       <Call1930 words={words} />
+      <button className="plain wide" onClick={onLost}>
+        {words.prepare}
+      </button>
       <button className="strong wide" onClick={() => onBack(false)}>
         {words.again}
       </button>

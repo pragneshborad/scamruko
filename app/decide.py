@@ -30,11 +30,13 @@ class Sign:
 SIGNS: dict[str, Sign] = {
     "asks_secret": Sign(
         Strength.VERY_STRONG,
-        "Someone asks the person to tell, send or type an OTP, PIN, CVV or password for them.",
+        "Someone asks the person to tell, send or type an OTP, PIN, CVV (the digits on the back of a card), full card "
+        "number or password for them, on a call, in a message or on a link they sent.",
     ),
     "pay_to_receive": Sign(
         Strength.VERY_STRONG,
-        "The person is told to scan a QR code, approve a request or enter a PIN in order to RECEIVE money.",
+        "The person is told to scan a QR code, approve a request or enter a PIN in order to RECEIVE money. Paying a tax "
+        "or fee to get money is advance_fee, not this.",
     ),
     "fake_authority_payment": Sign(
         Strength.VERY_STRONG,
@@ -43,7 +45,13 @@ SIGNS: dict[str, Sign] = {
     ),
     "screen_share": Sign(
         Strength.VERY_STRONG,
-        "The person is asked to install a screen-sharing or remote-control app, or an app file sent in a message.",
+        "The person is asked to install a screen-sharing or remote-control app, or to open or install an app file (APK) "
+        "sent in a message.",
+    ),
+    "advance_fee": Sign(
+        Strength.VERY_STRONG,
+        "The person must first pay a fee, tax, charge or deposit to get a job, loan, prize or refund. An ordinary "
+        "school, course, shop or service payment does not count.",
     ),
     "pay_to_keep": Sign(
         Strength.STRONG,
@@ -51,9 +59,9 @@ SIGNS: dict[str, Sign] = {
         "electricity or other service from being cut or closed. An ordinary bill reminder that points to the "
         "official app, website or counter does not count.",
     ),
-    "advance_fee": Sign(
-        Strength.STRONG,
-        "The person must pay a fee or deposit first to get a job, loan, prize, refund or investment profit.",
+    "sure_profit": Sign(
+        Strength.VERY_STRONG,
+        "Someone promises certain, guaranteed or doubled profit from shares, crypto, trading or another investment.",
     ),
     "talks_to_checker": Sign(
         Strength.STRONG,
@@ -85,11 +93,23 @@ def _plain(text: str) -> str:
     return re.sub(r"\s+", " ", kept).strip()
 
 
+# "They want your OTP" is only believable if the text names something secret. Matched at the start of a word.
+SECRET_WORDS = (
+    *("otp", "o t p", "pin", "upin", "mpin", "cvv", "password", "passcode", "code", "card", "digit", "number", "login"),
+    *("aadhaar", "aadhar", "credential", "net banking", "netbanking"),
+    *("ओटीपी", "ओ टी पी", "पिन", "सीवीवी", "पासवर्ड", "कोड", "कार्ड", "अंक", "नंबर", "नम्बर", "आधार", "लॉगिन"),
+    *("ઓટીપી", "ઓ ટી પી", "પિન", "સીવીવી", "પાસવર્ડ", "કોડ", "કાર્ડ", "અંક", "આંકડા", "નંબર", "આધાર", "લોગિન", "લૉગિન"),
+)
+
+
 def keep_quoted(found: Iterable[FoundSign], text: str) -> list[FoundSign]:
     """Drop unknown signs, repeats, and any sign whose quote is not really in the text."""
     source = f" {_plain(text)} "
+    names_secret = any(f" {_plain(word)}" in source for word in SECRET_WORDS)
     kept: dict[str, FoundSign] = {}
     for sign in found:
+        if sign.id == "asks_secret" and not names_secret:
+            continue
         quote = _plain(sign.quote)
         if sign.id in SIGNS and sign.id not in kept and quote and f" {quote} " in source:
             kept[sign.id] = sign

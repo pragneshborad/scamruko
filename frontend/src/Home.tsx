@@ -1,9 +1,11 @@
-import { useEffect, useRef, useState } from "react";
-import { AppError } from "./api";
+import { useState } from "react";
 import type { Step } from "./App";
 import { Call1930 } from "./Call1930";
-import { MAX_SECONDS, startRecording } from "./media";
-import type { Recording } from "./media";
+import { allowSound } from "./media";
+import { Mic } from "./Mic";
+import { PhotoButton } from "./PhotoButton";
+import { SAMPLES } from "./samples";
+import type { SampleId } from "./samples";
 import { LANGUAGES } from "./words";
 import type { ErrorCode, Lang, Words } from "./words";
 
@@ -16,78 +18,29 @@ interface Props {
   step: Step | null;
   error: string | null;
   onError: (code: ErrorCode | null) => void;
-  onTap: () => void;
   onVoice: (getWav: () => Promise<Blob>) => void;
   onPhoto: (file: File) => void;
   onCheck: () => void;
+  onSample: (id: SampleId) => void;
+  onLost: () => void;
 }
 
 export function Home(props: Props) {
   const { words, lang, text, step, error } = props;
-  const [left, setLeft] = useState<number | null>(null); // seconds left, or null when not recording
-  const recording = useRef<Recording | null>(null);
-  const starting = useRef(false);
-  const photo = useRef<HTMLInputElement>(null);
-  const isRecording = left !== null;
-  const isBusy = step !== null;
-
-  // Leaving this screen always switches the microphone off.
-  useEffect(
-    () => () => {
-      recording.current?.cancel();
-      recording.current = null;
-    },
-    [],
-  );
-
-  function finish() {
-    const current = recording.current;
-    if (!current) return;
-    recording.current = null;
-    setLeft(null);
-    props.onVoice(() => current.stop());
-  }
-
-  useEffect(() => {
-    if (left === null) return;
-    if (left === 0) {
-      finish();
-      return;
-    }
-    const timer = setTimeout(() => setLeft(left - 1), 1000);
-    return () => clearTimeout(timer);
-  }, [left]);
-
-  async function pressMic() {
-    props.onTap();
-    if (isRecording) {
-      finish();
-      return;
-    }
-    if (starting.current) return;
-    starting.current = true;
-    props.onError(null);
-    try {
-      recording.current = await startRecording();
-      setLeft(MAX_SECONDS);
-    } catch (problem) {
-      props.onError(problem instanceof AppError ? problem.code : "mic_missing");
-    } finally {
-      starting.current = false;
-    }
-  }
+  const [isRecording, setRecording] = useState(false);
+  const isBusy = step !== null || isRecording;
 
   return (
     <main className="home">
       <header>
-        <span className="name">Ruko</span>
+        <span className="name">ScamRuko</span>
         <div className="languages" role="group" aria-label="Language">
           {LANGUAGES.map((l) => (
             <button
               key={l.id}
               lang={l.id}
               aria-pressed={l.id === lang}
-              disabled={isBusy || isRecording}
+              disabled={isBusy}
               onClick={() => props.onLang(l.id)}
             >
               {l.name}
@@ -98,31 +51,14 @@ export function Home(props: Props) {
 
       <h1>{words.headline}</h1>
 
-      <button
-        className="mic"
-        data-state={isRecording ? "recording" : isBusy ? "busy" : "ready"}
-        disabled={isBusy}
-        onClick={pressMic}
-        aria-describedby="mic-label"
-        aria-label={isRecording ? words.micStop : words.micStart}
-      >
-        {isRecording ? (
-          <span className="seconds">{left}</span>
-        ) : (
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-6a3.5 3.5 0 0 0-7 0v6A3.5 3.5 0 0 0 12 15Zm6.5-3.5a6.5 6.5 0 0 1-13 0h-2a8.5 8.5 0 0 0 7.500 8.440V23h2v-3.060a8.500 8.500 0 0 0 7.500-8.440Z" />
-          </svg>
-        )}
-      </button>
-      <p className="mic-label" id="mic-label" role="status">
-        {step ? words[step] : isRecording ? words.micStop : words.micStart}
-        {isRecording && (
-          <small aria-hidden="true">
-            {left} {words.secondsLeft}
-          </small>
-        )}
-      </p>
-      <p className="notice">{words.notice}</p>
+      <Mic
+        words={words}
+        label={words.micStart}
+        busy={step && words[step]}
+        onRecording={setRecording}
+        onVoice={props.onVoice}
+        onError={props.onError}
+      />
 
       {error && (
         <p className="error" role="alert">
@@ -133,7 +69,7 @@ export function Home(props: Props) {
       <form
         onSubmit={(event) => {
           event.preventDefault();
-          props.onTap();
+          allowSound();
           props.onCheck();
         }}
       >
@@ -144,39 +80,41 @@ export function Home(props: Props) {
           maxLength={4000}
           placeholder={words.placeholder}
           value={text}
-          disabled={isBusy || isRecording}
+          disabled={isBusy}
           onChange={(event) => props.onText(event.target.value)}
         />
         <div className="actions">
-          <button
-            type="button"
-            className="plain"
-            disabled={isBusy || isRecording}
-            onClick={() => {
-              props.onTap();
-              photo.current?.click();
-            }}
-          >
-            {words.photo}
-          </button>
-          <button className="strong" disabled={isBusy || isRecording || !text.trim()}>
+          <PhotoButton label={words.photo} disabled={isBusy} onPhoto={props.onPhoto} />
+          <button className="strong" disabled={isBusy || !text.trim()}>
             {words.check}
           </button>
         </div>
-        <input
-          ref={photo}
-          type="file"
-          accept="image/*"
-          hidden
-          onChange={(event) => {
-            const file = event.target.files?.[0];
-            event.target.value = ""; // so the same photo can be chosen again
-            if (file) props.onPhoto(file);
-          }}
-        />
       </form>
 
+      <section className="samples">
+        <h2>{words.trySample}</h2>
+        <div className="actions">
+          {SAMPLES.map((id) => (
+            <button
+              key={id}
+              type="button"
+              className="plain"
+              disabled={isBusy}
+              onClick={() => {
+                allowSound();
+                props.onSample(id);
+              }}
+            >
+              {words.samples[id]}
+            </button>
+          ))}
+        </div>
+      </section>
+
       <Call1930 words={words} />
+      <button className="plain wide" disabled={isBusy} onClick={props.onLost}>
+        {words.prepare}
+      </button>
       <footer>
         <p>{words.privacy}</p>
         <p>{words.about}</p>

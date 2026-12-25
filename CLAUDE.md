@@ -1,4 +1,4 @@
-# Ruko
+# ScamRuko
 
 (The folder is still called `scam-check`.)
 
@@ -10,9 +10,10 @@ Read `docs/PLAN.md` (scope and schedule), `docs/ARCHITECTURE.md` (parts and flow
 
 ## Status
 
-Done: the scam check by voice, text and screenshot with a spoken answer, usage limits, and the React Home and Result
-screens. 5 starter rules, whose sources are still empty.
-Next: test on a phone over https, then the complaint draft and bank letter.
+Done: the scam check by voice, text and screenshot with a spoken answer, usage limits, the React app, and the complaint
+help (online form answers, police letter, bank letter). 16 scam rules with official sources, 55 test messages. Three DEMO sample buttons
+(`frontend/src/samples.ts`), which use the real check and are never copied into a complaint.
+Next: test on a phone over https, compare our fields with the live portal, a permanent link.
 
 Tests, no credits: `venv/bin/python -m pytest -q`. Accuracy, uses credits: `venv/bin/python -m scripts.score`.
 

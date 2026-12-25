@@ -136,6 +136,13 @@ def test_the_cloudflare_address_is_believed_only_from_this_computer():
     assert same_home[0] == same_home[1]
 
 
+def test_on_render_visitors_are_told_apart_by_the_cloudflare_address(monkeypatch):
+    monkeypatch.setenv("RENDER", "true")
+    assert limits.visitor_id("10.0.0.5", {"cf-connecting-ip": "203.0.113.9"}) == "203.0.113.9"
+    # Anyone can send this one, so it must not give a visitor a fresh count.
+    assert limits.visitor_id("10.0.0.5", {"x-forwarded-for": "203.0.113.9"}) == "unknown"
+
+
 def test_a_visitor_over_the_limit_never_reaches_sarvam(calls):
     most = limits.LIMITS["check"].visitor_minute
     replies = [page().post("/api/check", json={"text": "hello"}) for _ in range(most + 1)]

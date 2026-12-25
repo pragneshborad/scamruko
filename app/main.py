@@ -1,10 +1,10 @@
-"""The Ruko web server."""
+"""The ScamRuko web server."""
 
 from __future__ import annotations
 
 import logging
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Literal
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Request, Response
@@ -13,18 +13,19 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from app import limits, media, sarvam, speech, texts
+from app import facts, limits, media, sarvam, speech, texts
+from app.complaint import Details, Letters, write_letters
 from app.decide import SIGNS, Verdict
 from app.guard import Guard
 from app.redact import hide_secrets
 from app.signs import check_text, scam_rules
 
 load_dotenv()
-log = logging.getLogger("ruko")
+log = logging.getLogger("scamruko")
 DIST = Path(__file__).resolve().parent.parent / "frontend" / "dist"
 
 # The API description pages are off: only our own web app uses this API.
-app = FastAPI(title="Ruko", docs_url=None, redoc_url=None, openapi_url=None)
+app = FastAPI(title="ScamRuko", docs_url=None, redoc_url=None, openapi_url=None)
 app.add_middleware(Guard)
 
 # Errors carry a short code in "detail". The web app shows the sentence for it in the user's language.
@@ -41,12 +42,20 @@ class Reason(BaseModel):
     quote: str
 
 
+class Source(BaseModel):
+    """An official warning about this scam. Always from data/scam_rules.json, never from the model."""
+
+    name: str
+    url: str
+
+
 class CheckResponse(BaseModel):
     verdict: Verdict
     title: str
     reasons: list[Reason]
     advice: list[str]
     scam: str | None = None
+    source: Source | None = None
     question: str | None = None
 
 
@@ -60,6 +69,16 @@ class SpeakRequest(BaseModel):
 
 class TextResponse(BaseModel):
     text: str
+
+
+class StoryRequest(BaseModel):
+    text: str = Field(max_length=limits.MAX_TEXT_CHARS)
+
+
+class LettersRequest(BaseModel):
+    details: Details
+    confirmed: Literal[True]  # the user has checked every value
+    language: texts.Language = "hi"
 
 
 @app.exception_handler(RequestValidationError)
@@ -139,6 +158,7 @@ async def check(body: CheckRequest, request: Request) -> CheckResponse:
         reasons=[Reason(sign=s.id, reason=texts.REASON[s.id][lang], quote=s.quote) for s in result.signs],
         advice=advice,
         scam=result.scam_id,
+        source=Source(**scam_rules()[result.scam_id]["source"]) if result.scam_id else None,
         question=texts.ASK_DETAIL[lang] if result.needs_detail else None,
     )
 
@@ -151,6 +171,30 @@ async def speak(body: SpeakRequest, request: Request) -> Response:
     if not speech.all_ready(lines, body.language):
         count_use("speak", request)
     return Response(await speech.speak_lines(lines, body.language), media_type="audio/wav")
+
+
+@app.post("/api/payment")
+async def payment(request: Request) -> dict[str, str]:
+    """Details from a payment screenshot, for the user to check. A detail that was not found is left out."""
+    data = await request.body()
+    kind = media.image_type(data)
+    count_use("image", request)
+    found = facts.from_payment(await sarvam.read_payment(data, kind))
+    if not found:
+        raise HTTPException(422, "no_details")
+    return found
+
+
+@app.post("/api/facts")
+async def story_facts(body: StoryRequest) -> dict[str, str]:
+    """Details from the user's own story, for the user to check. Uses no credits."""
+    return facts.from_story(hide_secrets(body.text))
+
+
+@app.post("/api/letters")
+async def letters(body: LettersRequest) -> Letters:
+    """The police and bank letters. Built, sent back and forgotten. Uses no credits."""
+    return write_letters(body.details, body.language)
 
 
 if DIST.is_dir():
