@@ -1,0 +1,99 @@
+"""Every fixed sentence the user sees or hears, in the three languages of the app."""
+
+from __future__ import annotations
+
+from typing import Literal
+
+from app.decide import Verdict
+
+Language = Literal["hi", "gu", "en"]
+
+TITLE: dict[Verdict, dict[Language, str]] = {
+    Verdict.SCAM: {
+        "en": "Ruko! This looks like a scam.",
+        "hi": "रुको! यह ठगी लगती है।",
+        "gu": "રોકાઈ જાઓ! આ છેતરપિંડી લાગે છે.",
+    },
+    Verdict.UNSURE: {
+        "en": "Not sure. Check first.",
+        "hi": "पक्का नहीं कह सकते। पहले जाँच कीजिए।",
+        "gu": "પાકું ન કહી શકાય. પહેલાં તપાસ કરો.",
+    },
+    Verdict.NO_SIGNS: {
+        "en": "No scam signs found.",
+        "hi": "ठगी का कोई संकेत नहीं मिला।",
+        "gu": "છેતરપિંડીની કોઈ નિશાની મળી નથી.",
+    },
+}
+
+ADVICE: dict[Verdict, dict[Language, str]] = {
+    Verdict.SCAM: {
+        "en": "Do not send money. Do not share any OTP or PIN.",
+        "hi": "पैसे मत भेजिए। कोई OTP या PIN मत बताइए।",
+        "gu": "પૈસા ન મોકલો. કોઈ OTP કે PIN ન આપો.",
+    },
+    Verdict.UNSURE: {
+        "en": "Do not pay yet. Call the company on a number you already trust.",
+        "hi": "अभी पैसे मत दीजिए। जिस नंबर पर आपको भरोसा है, उसी पर कंपनी से पूछिए।",
+        "gu": "હમણાં પૈસા ન આપો. તમને ભરોસો હોય એ જ નંબર પર કંપનીને પૂછો.",
+    },
+    Verdict.NO_SIGNS: {
+        "en": "We can make mistakes. Never share an OTP or PIN with anyone.",
+        "hi": "हमसे गलती हो सकती है। OTP या PIN कभी किसी को मत बताइए।",
+        "gu": "અમારી ભૂલ થઈ શકે છે. OTP કે PIN ક્યારેય કોઈને ન આપો.",
+    },
+}
+
+ASK_DETAIL: dict[Language, str] = {
+    "en": "Did they ask for money, an OTP or a PIN?",
+    "hi": "क्या उन्होंने पैसे, OTP या PIN माँगा?",
+    "gu": "શું તેમણે પૈસા, OTP કે PIN માંગ્યો?",
+}
+
+REASON: dict[str, dict[Language, str]] = {
+    "asks_secret": {
+        "en": "They want your OTP, PIN or password",
+        "hi": "वे आपका OTP, PIN या पासवर्ड माँग रहे हैं",
+        "gu": "તેઓ તમારો OTP, PIN કે પાસવર્ડ માંગે છે",
+    },
+    "pay_to_receive": {
+        "en": "You never need a QR scan or PIN to receive money",
+        "hi": "पैसे पाने के लिए QR स्कैन या PIN की ज़रूरत नहीं होती",
+        "gu": "પૈસા મેળવવા માટે QR સ્કેન કે PIN ની જરૂર નથી હોતી",
+    },
+    "fake_authority_payment": {
+        "en": "Real officers do not demand money on a call",
+        "hi": "असली अफ़सर फ़ोन पर पैसे नहीं माँगते",
+        "gu": "સાચા અધિકારીઓ ફોન પર પૈસા માંગતા નથી",
+    },
+    "screen_share": {
+        "en": "They want you to install an app that can control your phone",
+        "hi": "वे ऐसा ऐप डलवाना चाहते हैं जिससे आपका फ़ोन उनके हाथ में जा सकता है",
+        "gu": "તેઓ એવી ઍપ નખાવવા માંગે છે જેનાથી તમારો ફોન તેમના હાથમાં જઈ શકે",
+    },
+    "pay_to_keep": {
+        "en": "They demand money to keep an account or service running",
+        "hi": "वे खाता या सेवा चालू रखने के लिए पैसे माँग रहे हैं",
+        "gu": "તેઓ ખાતું કે સેવા ચાલુ રાખવા પૈસા માંગે છે",
+    },
+    "advance_fee": {
+        "en": "They want a fee before giving you anything",
+        "hi": "वे कुछ देने से पहले फ़ीस माँग रहे हैं",
+        "gu": "તેઓ કંઈ આપતાં પહેલાં ફી માંગે છે",
+    },
+    "talks_to_checker": {
+        "en": "The message tries to trick this app",
+        "hi": "यह संदेश इस ऐप को धोखा देने की कोशिश कर रहा है",
+        "gu": "આ સંદેશ આ ઍપને છેતરવાનો પ્રયાસ કરે છે",
+    },
+    "fear_or_hurry": {
+        "en": "They are scaring you or making you hurry",
+        "hi": "वे डरा रहे हैं या जल्दी करवा रहे हैं",
+        "gu": "તેઓ ડરાવે છે કે ઉતાવળ કરાવે છે",
+    },
+    "unknown_contact": {
+        "en": "They want you to use an unknown number or link",
+        "hi": "वे अनजान नंबर या लिंक इस्तेमाल करने को कह रहे हैं",
+        "gu": "તેઓ અજાણ્યો નંબર કે લિંક વાપરવાનું કહે છે",
+    },
+}

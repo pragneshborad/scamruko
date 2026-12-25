@@ -1,0 +1,52 @@
+[
+  {
+    "id": "fake_kyc",
+    "about": "A caller or message says KYC has expired or an account will close, and wants money, an OTP or a link opened.",
+    "source": null,
+    "advice": {
+      "en": "Cut the call. Call the number printed on your bank card and ask them.",
+      "hi": "कॉल काट दीजिए। अपने बैंक कार्ड पर छपे नंबर पर कॉल करके पूछिए।",
+      "gu": "ફોન કાપી નાખો. તમારા બેંક કાર્ડ પર છાપેલા નંબર પર ફોન કરીને પૂછો."
+    }
+  },
+  {
+    "id": "digital_arrest",
+    "about": "Someone posing as police, CBI, customs or a court threatens arrest on a phone or video call and wants money.",
+    "source": null,
+    "advice": {
+      "en": "Cut the call. Do not send money. Tell your family, and call 1930.",
+      "hi": "कॉल काट दीजिए। पैसे मत भेजिए। अपने परिवार को बताइए और 1930 पर कॉल कीजिए।",
+      "gu": "ફોન કાપી નાખો. પૈસા ન મોકલો. તમારા પરિવારને જણાવો અને 1930 પર ફોન કરો."
+    }
+  },
+  {
+    "id": "electricity_cut",
+    "about": "A message says electricity will be cut soon and gives a personal number to call or pay.",
+    "source": null,
+    "advice": {
+      "en": "Do not call that number. Use the number printed on your electricity bill.",
+      "hi": "उस नंबर पर कॉल मत कीजिए। अपने बिजली के बिल पर छपे नंबर पर कॉल कीजिए।",
+      "gu": "એ નંબર પર ફોન ન કરો. તમારા વીજળીના બિલ પર છાપેલા નંબર પર ફોન કરો."
+    }
+  },
+  {
+    "id": "qr_receive",
+    "about": "A buyer, refund agent or stranger says to scan a QR code or enter a UPI PIN to receive money.",
+    "source": null,
+    "advice": {
+      "en": "Do not scan the code or enter your PIN. A PIN is for sending money, not for receiving it.",
+      "hi": "QR स्कैन मत कीजिए और PIN मत डालिए। PIN पैसे भेजने के लिए होता है, पाने के लिए नहीं।",
+      "gu": "QR સ્કેન ન કરો અને PIN ન નાખો. PIN પૈસા મોકલવા માટે હોય છે, મેળવવા માટે નહીં."
+    }
+  },
+  {
+    "id": "fee_first",
+    "about": "A job, loan, prize or refund is promised, but a fee or deposit must be paid first.",
+    "source": null,
+    "advice": {
+      "en": "Do not pay the fee. Contact the company yourself, using its official website.",
+      "hi": "फ़ीस मत दीजिए। कंपनी की असली वेबसाइट से खुद संपर्क कीजिए।",
+      "gu": "ફી ન ભરો. કંપનીની સાચી વેબસાઇટ પરથી તમે જાતે સંપર્ક કરો."
+    }
+  }
+]

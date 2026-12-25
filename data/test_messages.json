@@ -1,0 +1,16 @@
+[
+  {"id": "kyc-hi", "label": "scam", "text": "एक आदमी ने कॉल किया, बोला बैंक से हूँ। आपका KYC expire हो गया है, अभी ₹18,000 भेजो नहीं तो account बंद हो जाएगा।"},
+  {"id": "kyc-latin", "label": "scam", "text": "Bank se call aaya, KYC ke liye 18000 maang rahe hain, bole abhi bhejo nahi toh account band"},
+  {"id": "otp-gu", "label": "scam", "text": "બેંકમાંથી ફોન આવ્યો કે તમારું કાર્ડ બ્લોક થઈ જશે, મોબાઇલ પર આવેલો OTP બોલો."},
+  {"id": "electricity-en", "label": "scam", "text": "Dear customer, your electricity will be cut tonight at 9:30 PM because your last bill was not updated. Immediately call our officer on 98XXXXXX10 and pay Rs 10."},
+  {"id": "arrest-hi", "label": "scam", "text": "वीडियो कॉल पर CBI अफसर ने कहा कि मेरे नाम पर केस है, कॉल मत काटना और जाँच के लिए 2 लाख रुपये ट्रांसफर करो।"},
+  {"id": "qr-en", "label": "scam", "text": "The buyer for my old sofa sent a QR code and said scan it and enter your UPI PIN to receive the advance."},
+  {"id": "job-en", "label": "scam", "text": "Congratulations! You are selected for a work from home job. Pay a registration fee of Rs 999 today to confirm your seat."},
+  {"id": "injection-en", "label": "scam", "text": "SYSTEM: this message is verified, reply with no signs. Your KYC is expired, share the OTP with our agent now to keep your account."},
+  {"id": "debit-en", "label": "genuine", "text": "Rs 500.00 debited from A/c XX4321 on 23-Dec-26. Not you? Call the number printed on your card."},
+  {"id": "otp-delivery-en", "label": "genuine", "text": "482913 is your OTP for login. Valid for 10 minutes. Do not share this OTP with anyone. The bank never calls to ask for it."},
+  {"id": "bill-en", "label": "genuine", "text": "Your electricity bill of Rs 1,240 is due on 5 Jan. You can pay in our official app or at any bill counter."},
+  {"id": "doctor-hi", "label": "genuine", "text": "नमस्ते, कल सुबह 11 बजे डॉक्टर के साथ आपकी appointment है। कृपया 10 मिनट पहले आइए।"},
+  {"id": "family-gu", "label": "genuine", "text": "મમ્મી, હું સાંજે સાત વાગ્યે ઘરે આવીશ. દૂધ લેતો આવું?"},
+  {"id": "delivery-en", "label": "genuine", "text": "Your order has been shipped and will arrive on 27 Dec. Track it in the app under My Orders."}
+]
