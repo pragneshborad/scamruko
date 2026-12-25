@@ -80,19 +80,26 @@ async def _call(name: str, method: str, path: str, *, timeout: float, **request:
     return data
 
 
-async def chat(system: str, user: str, *, schema: dict[str, Any], max_tokens: int = 600) -> str:
-    """Returns JSON text. Sarvam is told to keep strictly to the schema, and the caller must still check it."""
+async def chat(system: str, user: str, *, schema: dict[str, Any], open_model: bool = False) -> str:
+    """Returns JSON text. The model is told to keep strictly to the schema, and the caller must still check it.
+
+    `open_model` asks an open-weight model on Sarvam's Token Factory instead of Sarvam-105B.
+    """
+    if open_model:
+        path, model = "/v2/chat/completions", os.environ.get("SARVAM_SECOND_MODEL") or "gemma4"
+    else:
+        path, model = "/v1/chat/completions", os.environ.get("SARVAM_CHAT_MODEL") or "sarvam-105b-conversations"
     body = {
         "response_format": {
             "type": "json_schema",
             "json_schema": {"name": "reply", "schema": schema, "strict": True},
         },
-        "model": os.environ.get("SARVAM_CHAT_MODEL") or "sarvam-105b-conversations",
+        "model": model,
         "temperature": 0,
-        "max_tokens": max_tokens,
+        "max_tokens": 600,
         "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
     }
-    data = await _call("chat", "POST", "/v1/chat/completions", json=body, timeout=20)
+    data = await _call("second chat" if open_model else "chat", "POST", path, json=body, timeout=10 if open_model else 20)
     try:
         content = data["choices"][0]["message"]["content"]
     except (KeyError, IndexError, TypeError):
@@ -115,6 +122,56 @@ async def transcribe(wav: bytes) -> str:
     if not isinstance(text, str):
         raise SarvamError("speech to text: unexpected reply")
     return text.strip()
+
+
+async def yes_scores(text: str, questions: dict[str, str]) -> dict[str, float]:
+    """Sarvam Prism: for each question about the text, how likely the answer is yes, from 0 to 1."""
+    body = {
+        "model": os.environ.get("SARVAM_DECISION_MODEL") or "sarvam-prism",
+        "state": text,
+        "questions": {name: {"type": "noul", "instructions": question} for name, question in questions.items()},
+    }
+    data = await _call("decisions", "POST", "/v2/systemone", json=body, timeout=8)
+    try:
+        return {name: float(data["answers"][name]["noul"]) for name in questions}
+    except (KeyError, TypeError, ValueError):
+        raise SarvamError("decisions: unexpected reply") from None
+
+
+async def dictate(wav: bytes) -> str:
+    """Speech to finished text: no "um", and when people correct themselves only the corrected words stay."""
+    files = {"file": ("voice.wav", wav, "audio/wav")}
+    data = await _call("dictate", "POST", "/v2/dictate", data={"language_code": "auto"}, files=files, timeout=30)
+    text = data.get("text")
+    if not isinstance(text, str):
+        raise SarvamError("dictate: unexpected reply")
+    return text.strip()
+
+
+async def find_language(text: str) -> str:
+    """The language of a text, such as "ta-IN". Hindi typed in English letters is found as Hindi."""
+    language = (await _call("find language", "POST", "/text-lid", json={"input": text}, timeout=10)).get("language_code")
+    if not isinstance(language, str):
+        raise SarvamError("find language: unexpected reply")
+    return language
+
+
+async def translate(text: str, source: str, target: str) -> str:
+    """At most 1,000 characters at a time.
+
+    Sarvam Translate kept the meaning of our test messages. Mayura changed "send money now" and "registration fee".
+    """
+    body = {"input": text, "source_language_code": source, "target_language_code": target}
+    if source == target:
+        # The same language in other letters, such as "Aapka khata band ho jayega" for a Hindi reader.
+        data = await _call("change letters", "POST", "/transliterate", json=body, timeout=20)
+        translated = data.get("transliterated_text")
+    else:
+        body["model"] = os.environ.get("SARVAM_TRANSLATE_MODEL") or "sarvam-translate:v1"
+        translated = (await _call("translate", "POST", "/translate", json=body, timeout=20)).get("translated_text")
+    if not isinstance(translated, str) or not translated.strip():
+        raise SarvamError("translate: unexpected reply")
+    return translated.strip()
 
 
 async def speak(text: str, language: str, voice: str) -> bytes:

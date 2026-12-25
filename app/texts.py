@@ -1,12 +1,18 @@
-"""Every fixed sentence the user sees or hears, in the three languages of the app."""
+"""Every fixed sentence the user sees or hears, in all languages of the app.
+
+Hindi, Gujarati and English are written here. Every other language is one file in data/languages/.
+"""
 
 from __future__ import annotations
 
-from typing import Literal
+import json
+from pathlib import Path
+from typing import Literal, get_args
 
 from app.decide import Verdict
 
-Language = Literal["hi", "gu", "en"]
+Language = Literal["hi", "gu", "en", "mr", "bn", "ta", "te", "kn", "ml", "pa", "or"]
+LANGUAGES: tuple[Language, ...] = get_args(Language)
 
 TITLE: dict[Verdict, dict[Language, str]] = {
     Verdict.SCAM: {
@@ -102,3 +108,26 @@ REASON: dict[str, dict[Language, str]] = {
         "gu": "તેઓ અજાણ્યો નંબર કે લિંક વાપરવાનું કહે છે",
     },
 }
+
+_FOLDER = Path(__file__).resolve().parent.parent / "data" / "languages"
+MORE: dict[Language, dict] = {
+    lang: json.loads((_FOLDER / f"{lang}.json").read_text(encoding="utf-8"))
+    for lang in LANGUAGES
+    if lang not in ASK_DETAIL
+}
+for _lang, _words in MORE.items():
+    ASK_DETAIL[_lang] = _words["ask_detail"]
+    for _verdict in Verdict:
+        TITLE[_verdict][_lang] = _words["title"][_verdict]
+        ADVICE[_verdict][_lang] = _words["advice"][_verdict]
+    for _sign, _reason in REASON.items():
+        _reason[_lang] = _words["reason"][_sign]
+
+
+def sarvam_code(lang: Language) -> str:
+    """Odia is "or" everywhere else, but "od" in Sarvam's speech and translation."""
+    return "od-IN" if lang == "or" else f"{lang}-IN"
+
+
+def full_stop(lang: Language) -> str:
+    return "।" if lang in ("hi", "bn", "pa", "or") else "."

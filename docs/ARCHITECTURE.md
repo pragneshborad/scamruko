@@ -12,28 +12,40 @@ flowchart TD
     Limits -->|typed text| Text[Plain text]
     STT --> Text
     Vision --> Text
-    Text --> LLM[Sarvam-105B: find warning signs, two readings]
+    Text --> LLM[Sarvam-105B: find warning signs]
+    Text --> Second[Gemma 4 on Token Factory: find warning signs too]
+    Text --> Prism[Sarvam Prism: score every sign]
     Rules[(scam_rules.json)] --> LLM
+    Rules --> Second
     LLM --> Quotes[Our code: is each quote really in the text?]
+    Second --> Quotes
     Quotes --> Decide[Our code: decide the result]
+    Prism --> Decide
     Decide --> Answer[Result, reasons, advice]
     Answer --> TTS[Bulbul: speak the answer]
     TTS --> Web
+    Answer -->|message in another language| Translate[Sarvam Translate: show it in the user's language]
+    Translate --> Web
+    Limits -->|spoken story after a loss| Dictate[Dictate: clean words for the complaint]
+    Dictate --> Web
 ```
 
 ## Parts
 
 | Part | File | Job | Status |
 |---|---|---|---|
-| Web server | `app/main.py` | API: `voice`, `image`, `check`, `speak`. Serves the built web app | Built |
+| Web server | `app/main.py` | API: `voice`, `image`, `check`, `speak`, `translate`, `story`, `payment`, `facts`, `letters`. Serves the built web app | Built |
 | Guard | `app/guard.py` | Only our page, request size, security headers | Built |
 | File checks | `app/media.py` | Accepts only short WAV, and PNG or JPG | Built |
 | Hide secrets | `app/redact.py` | Hides OTP, PIN, CVV and card numbers | Built |
 | Voice answers | `app/speech.py` | Speaks our fixed sentences, buys each one once | Built |
 | Sarvam calls | `app/sarvam.py` | The only place that uses the key | Built |
-| Find signs | `app/signs.py` | Asks the model twice, checks its answer | Built |
+| Find signs | `app/signs.py` | Asks two models and Prism, checks their answers | Built |
+| Translate | `app/translate.py` | Shows a message in the user's language. The check uses the original | Built |
+| Family lesson | `scripts/dub.py`, `frontend/public/lesson/` | A 12-second video, dubbed once and then served as files | Built |
+| Practice call | `app/practice.py`, `frontend/src/Practice.tsx` | A made-up scammer to say no to. The server fetches a one-time link, the browser talks to Sarvam | Built |
 | Decide | `app/decide.py` | Checks quotes, applies the decision table | Built |
-| Words | `app/texts.py` | Fixed sentences in three languages | Built |
+| Words | `app/texts.py`, `data/languages/` | Fixed sentences in 10 Indian languages and English | Built |
 | Scam rules | `data/scam_rules.json` | Known scams and what to do | 16, each with an official source |
 | Limits | `app/limits.py` | Protects the credits | Built |
 | Find details | `app/facts.py` | Copies amount, UTR, UPI ID from the story or screenshot | Built |
@@ -43,12 +55,13 @@ flowchart TD
 ## Checking a message
 
 1. Voice or a screenshot becomes text. Typed text goes straight on.
-2. The model reads the text twice at the same time and lists warning signs, each with an exact quote.
-3. Our code removes any sign whose quote is not in the text.
+2. Two models read the text at the same time and list warning signs, each with an exact quote. Prism scores every sign.
+3. Our code removes any sign whose quote is not in the text, and reasons that Prism finds very unlikely.
 4. Our code picks the result: looks like a scam, not sure, or no scam signs found.
 5. The app shows the reasons and advice, and speaks them.
 
-If any step fails, the user is told that the check could not be completed.
+If Gemma fails, Sarvam-105B reads twice. If Prism fails, the check goes on without it. If any other step fails, the user
+is told that the check could not be completed.
 
 ## After money is lost
 

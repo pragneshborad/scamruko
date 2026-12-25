@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { AppError, findFacts, readPayment, readVoice, writeLetters } from "./api";
+import { AppError, findFacts, readPayment, tellStory, writeLetters } from "./api";
 import type { Details, Facts, FieldName, Letters, Proof } from "./api";
 import { Call1930 } from "./Call1930";
 import { shrinkImage } from "./media";
 import { Mic } from "./Mic";
 import { PhotoButton } from "./PhotoButton";
-import { ERRORS } from "./words";
+import { errorText } from "./words";
 import type { ErrorCode, Lang, Words } from "./words";
 
 const PAYMENT_FIELDS: FieldName[] = ["amount", "when", "utr", "bank", "scammer_upi", "scammer_phone"];
@@ -144,7 +144,7 @@ export function Lost({ words, lang, details, onDetails, onHome }: Props) {
           onError={setError}
           onVoice={(getWav) =>
             void run(words.hearing, async () => {
-              const said = await readVoice(await getWav());
+              const said = await tellStory(await getWav());
               onDetails((old) => ({ ...old, story: [old.story, said].filter(Boolean).join("\n").slice(0, 4000) }));
               setConfirmed(false);
               suggest(await findFacts(said));
@@ -153,7 +153,7 @@ export function Lost({ words, lang, details, onDetails, onHome }: Props) {
         />
         {error && (
           <p className="error" role="alert">
-            {ERRORS[error][lang]}
+            {errorText(error, lang)}
           </p>
         )}
         <label htmlFor="story">{words.fields.story}</label>

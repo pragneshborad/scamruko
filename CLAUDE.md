@@ -11,9 +11,13 @@ Read `docs/PLAN.md` (scope and schedule), `docs/ARCHITECTURE.md` (parts and flow
 ## Status
 
 Done: the scam check by voice, text and screenshot with a spoken answer, usage limits, the React app, and the complaint
-help (online form answers, police letter, bank letter). 16 scam rules with official sources, 55 test messages. Three DEMO sample buttons
-(`frontend/src/samples.ts`), which use the real check and are never copied into a complaint.
-Next: test on a phone over https, compare our fields with the live portal, a permanent link.
+help (online form answers, police letter, bank letter). 10 Indian languages and English. 16 scam rules with official sources, 95 test messages. Four DEMO sample buttons
+(`frontend/src/samples.ts`), which use the real check and are never copied into a complaint. Ten Sarvam products:
+Content Studio (the dubbed family lesson, `scripts/dub.py`), Saaras, Document AI, Sarvam-105B, Token Factory (Gemma 4, second reader), Prism (scores signs), Bulbul, Sarvam Translate
+and Dictate (spoken story). List a product in the README only if the code really uses it.
+The tenth is Voice Agents: the practice call (`app/practice.py`), hidden until the four `SARVAM_AGENTS_*` settings exist.
+The agent itself lives in the user's Sarvam account ("ScamRuko Practice") and must have a committed version.
+Next: test on a phone over https, compare our fields with the live portal. Live at https://scamruko.onrender.com (Render deploys every push to `main`).
 
 Tests, no credits: `venv/bin/python -m pytest -q`. Accuracy, uses credits: `venv/bin/python -m scripts.score`.
 
@@ -40,7 +44,9 @@ Tests, no credits: `venv/bin/python -m pytest -q`. Accuracy, uses credits: `venv
 - The microphone needs `https://` or `localhost`, so phone testing needs an https link from Day 1.
 - All Sarvam calls happen on the server. The key is `SARVAM_API_KEY` in `.env`, never sent to the browser.
 - Model names come from `.env`, so voices and models can be swapped without code changes.
-- Languages: Hindi, Gujarati, English.
+- Languages: Hindi, Gujarati and English are written in the code (`app/texts.py`, `frontend/src/words.ts`). Marathi, Bengali,
+  Tamil, Telugu, Kannada, Malayalam, Punjabi and Odia are one file each in `data/languages/` and `frontend/src/lang/`.
+  Every language also has two letters in `templates/`. The eight newer ones still need a native speaker to read them.
 
 Planned layout:
 

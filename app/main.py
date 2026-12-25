@@ -13,12 +13,13 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from app import facts, limits, media, sarvam, speech, texts
+from app import facts, limits, media, practice, sarvam, speech, texts
 from app.complaint import Details, Letters, write_letters
 from app.decide import SIGNS, Verdict
 from app.guard import Guard
 from app.redact import hide_secrets
 from app.signs import check_text, scam_rules
+from app.translate import translate
 
 load_dotenv()
 log = logging.getLogger("scamruko")
@@ -34,6 +35,11 @@ app.add_middleware(Guard)
 class CheckRequest(BaseModel):
     text: str = Field(max_length=limits.MAX_TEXT_CHARS)
     language: texts.Language = "hi"
+
+
+class TranslateRequest(BaseModel):
+    text: str = Field(max_length=limits.MAX_TRANSLATE_CHARS)
+    language: texts.Language
 
 
 class Reason(BaseModel):
@@ -127,6 +133,34 @@ async def voice(request: Request) -> TextResponse:
     return TextResponse(text=hide_secrets(text)[: limits.MAX_TEXT_CHARS])
 
 
+@app.post("/api/story")
+async def story(request: Request) -> TextResponse:
+    """What happened, spoken for the complaint. Dictate leaves out "um" and slips such as "5,000, no, 18,000".
+
+    The scam check uses /api/voice instead, because there every word may matter.
+    """
+    audio = await request.body()
+    media.check_audio(audio)
+    count_use("voice", request)
+    try:
+        text = await sarvam.dictate(audio)
+    except sarvam.SarvamError as exc:
+        log.warning("sarvam: %s", exc)
+        text = await sarvam.transcribe(audio)
+    if not text:
+        raise HTTPException(422, "no_speech")
+    return TextResponse(text=hide_secrets(text)[: limits.MAX_TEXT_CHARS])
+
+
+@app.post("/api/translate")
+async def translate_message(body: TranslateRequest, request: Request) -> TextResponse:
+    text = hide_secrets(body.text.strip())
+    if not text:
+        raise HTTPException(422, "empty")
+    count_use("translate", request)
+    return TextResponse(text=await translate(text, body.language))
+
+
 @app.post("/api/image")
 async def image(request: Request) -> TextResponse:
     data = await request.body()
@@ -195,6 +229,21 @@ async def story_facts(body: StoryRequest) -> dict[str, str]:
 async def letters(body: LettersRequest) -> Letters:
     """The police and bank letters. Built, sent back and forgotten. Uses no credits."""
     return write_letters(body.details, body.language)
+
+
+@app.get("/api/practice")
+async def practice_ready() -> dict[str, bool]:
+    return {"ready": practice.is_ready()}
+
+
+@app.get("/api/practice/orgs/{names:path}/url")
+async def practice_link(names: str, request: Request) -> dict[str, str]:
+    """Sarvam's web kit asks for this path. The names in it are ignored: only our own agent can be called."""
+    if request.headers.get("sec-fetch-site") != "same-origin":  # a GET has no Origin for the guard to check
+        raise HTTPException(403, "forbidden")
+    if practice.is_ready():
+        count_use("practice", request)
+    return await practice.call_link()
 
 
 if DIST.is_dir():

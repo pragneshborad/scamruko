@@ -1,11 +1,20 @@
-import type { Lang } from "./words";
+import { isMore, MORE } from "./words";
+import type { Lang, MainLang } from "./words";
 
 export type SampleId = "call" | "job" | "real";
 
-export const SAMPLES: SampleId[] = ["call", "job", "real"];
+export type DemoId = SampleId | "other";
+
+export const SAMPLES: DemoId[] = ["call", "job", "real", "other"];
 
 /** Made-up messages for trying the app. They go through the same check as any other message. */
-export const SAMPLE_TEXT: Record<SampleId, Record<Lang, string>> = {
+export function sampleText(id: DemoId, lang: Lang): string {
+  // "other" is the job message in a language the user probably cannot read, to try the translation.
+  if (id === "other") return sampleText("job", lang === "ta" ? "hi" : "ta");
+  return isMore(lang) ? MORE[lang].samples[id] : SAMPLE_TEXT[id][lang];
+}
+
+const SAMPLE_TEXT: Record<SampleId, Record<MainLang, string>> = {
   call: {
     en: "A man called and said he is from my bank. He said my KYC has expired and I must send ₹18,000 now, or my account will be closed.",
     hi: "एक आदमी का कॉल आया, बोला बैंक से हूँ। कहा कि आपकी KYC खत्म हो गई है, अभी ₹18,000 भेजिए, नहीं तो खाता बंद हो जाएगा।",

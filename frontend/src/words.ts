@@ -1,9 +1,42 @@
-export type Lang = "hi" | "gu" | "en";
+import { bn } from "./lang/bn";
+import { kn } from "./lang/kn";
+import { ml } from "./lang/ml";
+import { mr } from "./lang/mr";
+import { or } from "./lang/or";
+import { pa } from "./lang/pa";
+import { ta } from "./lang/ta";
+import { te } from "./lang/te";
+import type { SampleId } from "./samples";
+
+/** Hindi, Gujarati and English are written in this file and samples.ts. Every other language is one file in lang/. */
+export type MainLang = "hi" | "gu" | "en";
+export type MoreLang = "mr" | "bn" | "ta" | "te" | "kn" | "ml" | "pa" | "or";
+export type Lang = MainLang | MoreLang;
+
+export interface Pack {
+  words: Words;
+  errors: Record<ErrorCode, string>;
+  samples: Record<SampleId, string>;
+}
+
+export const MORE: Record<MoreLang, Pack> = { mr, bn, ta, te, kn, ml, pa, or };
+
+export function isMore(lang: Lang): lang is MoreLang {
+  return Object.hasOwn(MORE, lang);
+}
 
 export const LANGUAGES: { id: Lang; name: string }[] = [
   { id: "hi", name: "हिन्दी" },
   { id: "gu", name: "ગુજરાતી" },
   { id: "en", name: "English" },
+  { id: "mr", name: "मराठी" },
+  { id: "bn", name: "বাংলা" },
+  { id: "ta", name: "தமிழ்" },
+  { id: "te", name: "తెలుగు" },
+  { id: "kn", name: "ಕನ್ನಡ" },
+  { id: "ml", name: "മലയാളം" },
+  { id: "pa", name: "ਪੰਜਾਬੀ" },
+  { id: "or", name: "ଓଡ଼ିଆ" },
 ];
 
 const en = {
@@ -23,8 +56,18 @@ const en = {
   read: "What the screenshot says",
   typed: "Your message",
   sample: "DEMO message, made up by us",
+  lesson: "A 12-second lesson for your family",
+  lessonSave: "Save the video to share it",
+  practice: "Practise saying no to a scammer",
+  practiceNote: "DEMO call with an AI voice. The caller is not real. Sarvam AI records this call, so do not say any real details.",
+  practiceStart: "Start the practice call",
+  practiceWait: "Connecting…",
+  practiceEnd: "End the call",
   trySample: "Just looking? Try a DEMO",
-  samples: { call: "Fake bank call", job: "Job offer message", real: "Real bill message" },
+  samples: { call: "Fake bank call", job: "Job offer message", real: "Real bill message", other: "Message in another language" },
+  translate: "Read this in English",
+  translating: "Translating…",
+  translated: "Translated by a computer, so it can have mistakes.",
   edit: "Something wrong? Change it",
   why: "Why we say this",
   todo: "What to do now",
@@ -98,8 +141,18 @@ const hi: Words = {
   read: "स्क्रीनशॉट में यह लिखा है",
   typed: "आपका संदेश",
   sample: "DEMO संदेश, हमने बनाया है",
+  lesson: "परिवार के लिए 12 सेकंड की सीख",
+  lessonSave: "भेजने के लिए वीडियो सेव कीजिए",
+  practice: "ठग को ना कहने का अभ्यास कीजिए",
+  practiceNote: "AI आवाज़ वाली DEMO कॉल। फ़ोन करने वाला असली नहीं है। Sarvam AI यह कॉल रिकॉर्ड करता है, इसलिए अपनी कोई असली जानकारी मत बताइए।",
+  practiceStart: "अभ्यास कॉल शुरू कीजिए",
+  practiceWait: "जोड़ रहे हैं…",
+  practiceEnd: "कॉल बंद कीजिए",
   trySample: "बस देखना है? DEMO आज़माइए",
-  samples: { call: "नकली बैंक कॉल", job: "नौकरी का संदेश", real: "असली बिल का संदेश" },
+  samples: { call: "नकली बैंक कॉल", job: "नौकरी का संदेश", real: "असली बिल का संदेश", other: "दूसरी भाषा का संदेश" },
+  translate: "इसे हिन्दी में पढ़िए",
+  translating: "अनुवाद हो रहा है…",
+  translated: "यह अनुवाद कंप्यूटर ने किया है, इसमें गलती हो सकती है।",
   edit: "कुछ गलत है? बदलिए",
   why: "हम ऐसा क्यों कह रहे हैं",
   todo: "अब क्या करें",
@@ -172,8 +225,18 @@ const gu: Words = {
   read: "સ્ક્રીનશૉટમાં આ લખ્યું છે",
   typed: "તમારો સંદેશ",
   sample: "DEMO સંદેશ, અમે બનાવેલો છે",
+  lesson: "પરિવાર માટે 12 સેકન્ડની શીખ",
+  lessonSave: "મોકલવા માટે વીડિયો સેવ કરો",
+  practice: "ઠગને ના કહેવાની પ્રેક્ટિસ કરો",
+  practiceNote: "AI અવાજવાળો DEMO કૉલ. ફોન કરનાર સાચો નથી. Sarvam AI આ કૉલ રેકોર્ડ કરે છે, એટલે તમારી કોઈ સાચી માહિતી ન આપો.",
+  practiceStart: "પ્રેક્ટિસ કૉલ શરૂ કરો",
+  practiceWait: "જોડી રહ્યા છીએ…",
+  practiceEnd: "કૉલ બંધ કરો",
   trySample: "ફક્ત જોવું છે? DEMO અજમાવો",
-  samples: { call: "નકલી બેંક કૉલ", job: "નોકરીનો સંદેશ", real: "સાચા બિલનો સંદેશ" },
+  samples: { call: "નકલી બેંક કૉલ", job: "નોકરીનો સંદેશ", real: "સાચા બિલનો સંદેશ", other: "બીજી ભાષાનો સંદેશ" },
+  translate: "આને ગુજરાતીમાં વાંચો",
+  translating: "અનુવાદ થઈ રહ્યો છે…",
+  translated: "આ અનુવાદ કમ્પ્યુટરે કર્યો છે, તેમાં ભૂલ હોઈ શકે છે.",
   edit: "કંઈ ખોટું છે? બદલો",
   why: "અમે આવું કેમ કહીએ છીએ",
   todo: "હવે શું કરવું",
@@ -229,9 +292,17 @@ const gu: Words = {
     "ScamRuko મફત છે. તે સરકાર કે બેંકની ઍપ નથી, અને ક્યારેય OTP, PIN કે પૈસા માંગતી નથી. તેનાથી ભૂલ થઈ શકે છે.",
 };
 
-export const WORDS: Record<Lang, Words> = { hi, gu, en };
+const MAIN: Record<MainLang, Words> = { hi, gu, en };
 
-export const ERRORS = {
+export function wordsIn(lang: Lang): Words {
+  return isMore(lang) ? MORE[lang].words : MAIN[lang];
+}
+
+export function errorText(code: ErrorCode, lang: Lang): string {
+  return isMore(lang) ? MORE[lang].errors[code] : ERRORS[code][lang];
+}
+
+const ERRORS = {
   visitor_limit: {
     en: "You have checked many times. Please wait a little and try again.",
     hi: "आपने कई बार जाँच की है। थोड़ा रुककर फिर कोशिश कीजिए।",
@@ -297,7 +368,7 @@ export const ERRORS = {
     hi: "यहाँ माइक काम नहीं कर रहा। संदेश लिखकर डालिए।",
     gu: "અહીં માઇક કામ કરતું નથી. સંદેશ લખીને મૂકો.",
   },
-} satisfies Record<string, Record<Lang, string>>;
+} satisfies Record<string, Record<MainLang, string>>;
 
 export type ErrorCode = keyof typeof ERRORS;
 

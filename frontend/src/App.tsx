@@ -6,8 +6,8 @@ import { Lost } from "./Lost";
 import { playSound, replay, shrinkImage, stopSound } from "./media";
 import { Result } from "./Result";
 import type { Voice } from "./Result";
-import { SAMPLE_TEXT } from "./samples";
-import { ERRORS, LANGUAGES, WORDS } from "./words";
+import { sampleText } from "./samples";
+import { errorText, LANGUAGES, wordsIn } from "./words";
 import type { ErrorCode, Lang } from "./words";
 
 export type Source = "heard" | "read" | "typed" | "sample";
@@ -132,7 +132,7 @@ export function App() {
   if (screen === "lost") {
     return (
       <Lost
-        words={WORDS[lang]}
+        words={wordsIn(lang)}
         lang={lang}
         details={details}
         onDetails={setDetails}
@@ -147,7 +147,8 @@ export function App() {
   if (screen === "result" && result) {
     return (
       <Result
-        words={WORDS[lang]}
+        words={wordsIn(lang)}
+        lang={lang}
         result={result}
         text={text}
         source={source}
@@ -166,7 +167,7 @@ export function App() {
   }
   return (
     <Home
-      words={WORDS[lang]}
+      words={wordsIn(lang)}
       lang={lang}
       onLang={setLang}
       text={text}
@@ -175,12 +176,12 @@ export function App() {
         setSource("typed");
       }}
       step={step}
-      error={error && ERRORS[error][lang]}
+      error={error && errorText(error, lang)}
       onError={setError}
       onVoice={(getWav) => void check("heard", async () => readVoice(await getWav()))}
       onPhoto={(file) => void check("read", async () => readImage(await shrinkImage(file)))}
       onCheck={() => void check(source === "sample" ? "sample" : "typed", async () => text.trim())}
-      onSample={(id) => void check("sample", async () => SAMPLE_TEXT[id][lang])}
+      onSample={(id) => void check("sample", async () => sampleText(id, lang))}
       onLost={openLost}
     />
   );

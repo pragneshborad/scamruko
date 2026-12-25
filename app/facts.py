@@ -9,11 +9,16 @@ import re
 import unicodedata
 
 _NUMBER = r"\d[\d,]*(?:\.\d{1,2})?"
-_RUPEES_BEFORE = re.compile(rf"(?:₹|\brs\.?|\binr)\s*({_NUMBER})", re.IGNORECASE)
-_RUPEES_AFTER = re.compile(rf"(?<![\d,.])({_NUMBER})\s*(?:/-|rupee|रुप|रूप|રૂપ|રુપ)", re.IGNORECASE)
+_RUPEES_BEFORE = re.compile(rf"(?:₹|\b(?:rs|रु|રૂ|ரூ|రూ|ರೂ|രൂ|ਰੁ)\.?|\binr)\s*({_NUMBER})", re.IGNORECASE)
+_RUPEES_AFTER = re.compile(
+    rf"(?<![\d,.])({_NUMBER})\s*(?:/-|rupee|रुप|रूप|રૂપ|રુપ|টাকা|রুপি|ரூ|రూ|ರೂ|രൂ|ਰੁਪ|ଟଙ୍କା)", re.IGNORECASE
+)
 _PHONE = re.compile(r"(?<!\d)(?:\+?91[ -]?|0)?([6-9]\d{4})[ -]?(\d{5})(?!\d)")
 _UPI = re.compile(r"(?<![\w.-])[\w.-]{2,}@[a-z]{2,}(?![a-z0-9]|\.[a-z])", re.IGNORECASE)
-_UTR = re.compile(r"(?:utr|rrn|यूटीआर|યુટીઆર|transaction)[^\d\n]{0,25}(\d{12})(?!\d)", re.IGNORECASE)
+_UTR = re.compile(
+    r"(?:utr|rrn|transaction|यूटीआर|યુટીઆર|ইউটিআর|யு?ூ?டிஆர்|యూటీఆర్|ಯುಟಿಆರ್|യുടിആർ|ਯੂਟੀਆਰ|ୟୁଟିଆର)[^\d\n]{0,25}(\d{12})(?!\d)",
+    re.IGNORECASE,
+)
 
 
 def _plain_digits(text: str) -> str:

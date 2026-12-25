@@ -11,7 +11,7 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, Field, StringConstraints
 
 from app.redact import hide_secrets
-from app.texts import Language
+from app.texts import MORE, Language
 
 TEMPLATES = Path(__file__).resolve().parent.parent / "templates"
 BLANK = "______________"  # to be filled in by hand
@@ -25,6 +25,9 @@ PROOF: dict[Proof, dict[Language, str]] = {
     "calls": {"en": "Call record", "hi": "कॉल का रिकॉर्ड", "gu": "કૉલનો રેકોર્ડ"},
     "statement": {"en": "Bank statement", "hi": "बैंक स्टेटमेंट", "gu": "બેંક સ્ટેટમેન્ટ"},
 }
+for _lang, _words in MORE.items():
+    for _proof, _names in PROOF.items():
+        _names[_lang] = _words["proof"][_proof]
 
 
 class Details(BaseModel):

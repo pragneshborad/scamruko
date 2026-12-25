@@ -13,6 +13,7 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 
 MAX_TEXT_CHARS = 4000
+MAX_TRANSLATE_CHARS = 2000  # paid by the letter, about ₹4 at most
 MAX_AUDIO_BYTES = 1_000_000  # 29 seconds of 16 kHz WAV is 928,000
 MAX_AUDIO_SECONDS = 29  # Sarvam's limit is 30
 MAX_IMAGE_BYTES = 5_000_000
@@ -31,12 +32,15 @@ class Limit:
     everyone_day: int
 
 
-# Sarvam allows 60 chat requests a minute, and one check uses 2. 25 checks use 50, which leaves some room.
+# Sarvam allows 60 chat requests a minute. One check uses 1, or 2 when the second reader fails.
 LIMITS: dict[str, Limit] = {
     "check": Limit(visitor_minute=6, visitor_day=60, everyone_minute=25, everyone_day=600),
     "voice": Limit(visitor_minute=6, visitor_day=40, everyone_minute=60, everyone_day=300),
     "image": Limit(visitor_minute=3, visitor_day=15, everyone_minute=15, everyone_day=80),
     "speak": Limit(visitor_minute=10, visitor_day=80, everyone_minute=60, everyone_day=300),
+    "translate": Limit(visitor_minute=4, visitor_day=20, everyone_minute=15, everyone_day=150),
+    # A practice call costs ₹3.50 a minute. The page ends it after 2 minutes, and the agent has its own limit too.
+    "practice": Limit(visitor_minute=2, visitor_day=4, everyone_minute=4, everyone_day=20),
 }
 
 

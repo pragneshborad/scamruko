@@ -121,7 +121,7 @@ def test_the_model_may_only_answer_with_our_names_and_a_quote():
 
 
 def test_every_sign_and_rule_speaks_all_languages():
-    for lang in ("hi", "gu", "en"):
+    for lang in texts.LANGUAGES:
         assert all(texts.REASON[s][lang] for s in SIGNS)
         assert all(texts.TITLE[v][lang] and texts.ADVICE[v][lang] for v in Verdict)
         assert all(rule["advice"][lang] for rule in signs.scam_rules().values())

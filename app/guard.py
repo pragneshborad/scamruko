@@ -10,12 +10,18 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from app.limits import MAX_AUDIO_BYTES, MAX_IMAGE_BYTES, MAX_JSON_BYTES
 
-BODY_LIMITS = {"/api/voice": MAX_AUDIO_BYTES, "/api/image": MAX_IMAGE_BYTES, "/api/payment": MAX_IMAGE_BYTES}
+BODY_LIMITS = {
+    "/api/voice": MAX_AUDIO_BYTES,
+    "/api/story": MAX_AUDIO_BYTES,
+    "/api/image": MAX_IMAGE_BYTES,
+    "/api/payment": MAX_IMAGE_BYTES,
+}
 
 SECURITY_HEADERS = {
     "content-security-policy": (
         "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; media-src 'self' blob:; "
-        "connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+        "connect-src 'self' wss://apps.sarvam.ai; "  # the practice call (app/practice.py)
+        "manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
     ),
     "permissions-policy": "microphone=(self), camera=(), geolocation=()",
     "referrer-policy": "no-referrer",

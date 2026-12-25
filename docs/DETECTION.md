@@ -1,10 +1,20 @@
 # How a scam is decided
 
 1. Turn the input into text (Saaras for voice, Sarvam Vision for screenshots).
-2. `sarvam-105b-conversations` answers fixed yes/no questions about warning signs and returns JSON with an exact quote for each "yes".
+2. Two different models read the text at the same time: `sarvam-105b-conversations`, and `gemma4` on Sarvam's Token
+   Factory. Each answers fixed questions about warning signs and gives an exact quote for each "yes". If Gemma fails,
+   Sarvam-105B reads a second time.
 3. Our code drops any sign whose quote is not in the input. `asks_secret` also needs a word such as OTP, PIN or card in it.
 4. Our code decides the result from the table below.
-5. The matching scam rule supplies the advice, which is shown and spoken.
+5. Sarvam Prism scores every sign from 0 to 1 in the same moment. It can do two things only:
+   - Below 0.1, the reason is not shown, but only if the result stays the same without it.
+   - From 0.8 for a strong or very strong sign, "No scam signs found" becomes "Not sure, check first".
+
+   So Prism can add care but never take it away. If it fails, the check goes on without it.
+6. The matching scam rule supplies the advice, which is shown and spoken.
+
+Why Prism: for calls that claimed to be from a bank, a reader sometimes added "Real officers and banks do not demand money
+on a call" as a reason, though nobody had acted as an officer. Prism gave those reasons 0.02 to 0.05.
 
 ## Warning signs
 
@@ -45,19 +55,24 @@ the "power will be cut tonight" message in those words.
 
 ## Testing
 
-Run `venv/bin/python -m scripts.score`. Result on 25 Dec 2026, all messages written by us, in Hindi, Gujarati, English
-and Hindi in English letters:
+Run `venv/bin/python -m scripts.score`. Result on 25 Dec 2026, all messages written by us. The first two rows are in
+Hindi, Gujarati, English and Hindi in English letters. The last two are in Marathi, Bengali, Tamil, Telugu, Kannada,
+Malayalam, Punjabi and Odia (`language_messages.json`: 3 scams and 2 genuine messages for each).
 
 | Messages | Count | Looks like a scam | Not sure | No signs found |
 |---|---|---|---|---|
-| Scams | 29 | 26 | 3 | **0 missed** |
+| Scams | 29 | 29 | 0 | **0 missed** |
 | Genuine | 26 | **0 false alarms** | 0 | 26 |
+| Scams, eight newer languages | 24 | 24 | 0 | **0 missed** |
+| Genuine, eight newer languages | 16 | **0 false alarms** | 0 | 16 |
 
 Read these numbers with care:
 
+- Five messages for each newer language is a small test, and no native speaker has read them yet.
 - We wrote the messages ourselves and changed the signs after seeing some results. Real messages will be harder.
 - On the 8 scams in `fresh_messages.json`, seen for the first time, 7 were called scams and 1 was "Not sure".
-- The model varies a little between runs, so one or two results can move between "scam" and "Not sure".
+- The models vary a little between runs, so one or two results can move between "scam" and "Not sure". A message from
+  a "relative" with a new number (`family-hi`) was "Not sure" in earlier runs and "scam" in this one.
 - The result can be right while one of the listed reasons does not fit well.
 
 ## What it cannot know

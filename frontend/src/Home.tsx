@@ -1,11 +1,13 @@
 import { useState } from "react";
 import type { Step } from "./App";
 import { Call1930 } from "./Call1930";
+import { Lesson } from "./Lesson";
 import { allowSound } from "./media";
 import { Mic } from "./Mic";
 import { PhotoButton } from "./PhotoButton";
+import { Practice } from "./Practice";
 import { SAMPLES } from "./samples";
-import type { SampleId } from "./samples";
+import type { DemoId } from "./samples";
 import { LANGUAGES } from "./words";
 import type { ErrorCode, Lang, Words } from "./words";
 
@@ -21,7 +23,7 @@ interface Props {
   onVoice: (getWav: () => Promise<Blob>) => void;
   onPhoto: (file: File) => void;
   onCheck: () => void;
-  onSample: (id: SampleId) => void;
+  onSample: (id: DemoId) => void;
   onLost: () => void;
 }
 
@@ -34,19 +36,22 @@ export function Home(props: Props) {
     <main className="home">
       <header>
         <span className="name">ScamRuko</span>
-        <div className="languages" role="group" aria-label="Language">
-          {LANGUAGES.map((l) => (
-            <button
-              key={l.id}
-              lang={l.id}
-              aria-pressed={l.id === lang}
-              disabled={isBusy}
-              onClick={() => props.onLang(l.id)}
-            >
-              {l.name}
-            </button>
-          ))}
-        </div>
+        {/* The phone's own list: large, easy to tap, and every language is written in its own script. */}
+        <label className="language">
+          <span aria-hidden="true">अ/A</span>
+          <select
+            aria-label="Language"
+            value={lang}
+            disabled={isBusy}
+            onChange={(event) => props.onLang(event.target.value as Lang)}
+          >
+            {LANGUAGES.map((l) => (
+              <option key={l.id} value={l.id} lang={l.id}>
+                {l.name}
+              </option>
+            ))}
+          </select>
+        </label>
       </header>
 
       <h1>{words.headline}</h1>
@@ -115,6 +120,8 @@ export function Home(props: Props) {
       <button className="plain wide" disabled={isBusy} onClick={props.onLost}>
         {words.prepare}
       </button>
+      <Practice words={words} lang={lang} disabled={isBusy} />
+      <Lesson words={words} lang={lang} />
       <footer>
         <p>{words.privacy}</p>
         <p>{words.about}</p>

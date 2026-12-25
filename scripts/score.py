@@ -1,12 +1,14 @@
 """Scores the scam check on the messages in data/. Uses real Sarvam credits (a few rupees) and about 2 minutes.
 
 Run from the project folder: venv/bin/python -m scripts.score
+For one file only: venv/bin/python -m scripts.score language_messages
 """
 
 from __future__ import annotations
 
 import asyncio
 import json
+import sys
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -17,8 +19,12 @@ from app.signs import Check, check_text
 
 DATA = Path(__file__).resolve().parent.parent / "data"
 # The fresh messages were written after the signs were last changed, and must not be used to tune them.
-FILES = {"test_messages": "Test messages", "fresh_messages": "Fresh messages"}
-SECONDS_BETWEEN = 2.2  # one check uses 2 of the 60 chat requests we may make in a minute
+FILES = {
+    "test_messages": "Test messages",
+    "fresh_messages": "Fresh messages",
+    "language_messages": "The eight languages added on 25 December",
+}
+SECONDS_BETWEEN = 1.2  # one check uses 1 of the 60 Sarvam-105B requests we may make in a minute
 
 
 async def score(number: int, message: dict) -> Check | SarvamError:
@@ -31,7 +37,8 @@ async def score(number: int, message: dict) -> Check | SarvamError:
 
 async def main() -> None:
     load_dotenv()
-    sets = {file: json.loads((DATA / f"{file}.json").read_text(encoding="utf-8")) for file in FILES}
+    chosen = [file for file in FILES if file in sys.argv[1:]] or list(FILES)
+    sets = {file: json.loads((DATA / f"{file}.json").read_text(encoding="utf-8")) for file in chosen}
     messages = [message for one_set in sets.values() for message in one_set]
     results = iter(await asyncio.gather(*(score(i, m) for i, m in enumerate(messages))))
     for file, one_set in sets.items():

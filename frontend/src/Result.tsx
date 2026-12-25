@@ -2,12 +2,14 @@ import { useEffect, useRef } from "react";
 import type { CheckResult } from "./api";
 import type { Source } from "./App";
 import { Call1930 } from "./Call1930";
-import type { Words } from "./words";
+import { Translation } from "./Translation";
+import type { Lang, Words } from "./words";
 
 export type Voice = "preparing" | "ready" | "missing";
 
 interface Props {
   words: Words;
+  lang: Lang;
   result: CheckResult;
   text: string;
   source: Source;
@@ -18,7 +20,7 @@ interface Props {
 }
 
 /** Quotes and the message are shown as plain text, so nothing inside them can act as a link or as code. */
-export function Result({ words, result, text, source, voice, onListen, onBack, onLost }: Props) {
+export function Result({ words, lang, result, text, source, voice, onListen, onBack, onLost }: Props) {
   const title = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -73,6 +75,7 @@ export function Result({ words, result, text, source, voice, onListen, onBack, o
       <section>
         <h2>{words[source]}</h2>
         <p className="message">{text}</p>
+        <Translation words={words} lang={lang} text={text} />
         <button className="link" onClick={() => onBack(true)}>
           {words.edit}
         </button>

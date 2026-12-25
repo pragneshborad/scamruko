@@ -8,6 +8,7 @@ from fastapi.testclient import TestClient
 from app import limits, main, sarvam
 from app.complaint import BLANK, PROOF, TEMPLATES, Details, write_letters
 from app.facts import from_payment, from_story
+from app.texts import LANGUAGES
 
 FULL = {
     "name": "Demo Person",
@@ -31,7 +32,7 @@ def page(monkeypatch) -> TestClient:
     return TestClient(main.app, headers={"origin": "http://testserver"})
 
 
-@pytest.mark.parametrize("lang", ["hi", "gu", "en"])
+@pytest.mark.parametrize("lang", LANGUAGES)
 def test_letters_hold_the_confirmed_values_exactly(lang):
     letters = write_letters(Details(**FULL), lang)
     for value in (FULL["name"], FULL["mobile"], "₹18,000", FULL["when"], FULL["utr"], FULL["scammer_upi"], FULL["story"]):
@@ -40,7 +41,7 @@ def test_letters_hold_the_confirmed_values_exactly(lang):
     assert "$" not in letters.police + letters.bank
 
 
-@pytest.mark.parametrize("lang", ["hi", "gu", "en"])
+@pytest.mark.parametrize("lang", LANGUAGES)
 def test_missing_values_stay_blank(lang):
     letters = write_letters(Details(), lang)
     assert "₹" not in letters.police + letters.bank
@@ -54,9 +55,9 @@ def test_every_language_has_the_same_fields():
     for name in ("police", "bank"):
         used = [
             sorted(re.findall(r"\$\w+", (TEMPLATES / f"{name}.{lang}.txt").read_text(encoding="utf-8")))
-            for lang in ("hi", "gu", "en")
+            for lang in LANGUAGES
         ]
-        assert used[0] == used[1] == used[2]
+        assert all(fields == used[0] for fields in used)
 
 
 def test_text_inside_a_value_cannot_act_as_a_template():

@@ -16,3 +16,12 @@ services:
         value: 24.19.0
       - key: SARVAM_API_KEY
         sync: false # typed into Render's own page, never kept in this repo
+      # The practice call. Without these four, the app works and does not show it.
+      - key: SARVAM_AGENTS_KEY
+        sync: false
+      - key: SARVAM_AGENTS_ORG
+        sync: false
+      - key: SARVAM_AGENTS_WORKSPACE
+        sync: false
+      - key: SARVAM_AGENTS_APP
+        sync: false

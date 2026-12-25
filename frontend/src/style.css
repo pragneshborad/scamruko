@@ -12,8 +12,17 @@
   --octagon: polygon(29.3% 0, 70.7% 0, 100% 29.3%, 100% 70.7%, 70.7% 100%, 29.3% 100%, 0 70.7%, 0 29.3%);
   color: var(--ink);
   background: var(--page);
-  font: 1.1875rem/1.5 system-ui, "Noto Sans", "Noto Sans Devanagari", "Noto Sans Gujarati", sans-serif;
+  font: 1.1875rem/1.5 system-ui, "Noto Sans", "Noto Sans Devanagari", "Noto Sans Gujarati", "Noto Sans Bengali",
+    "Noto Sans Tamil", "Noto Sans Telugu", "Noto Sans Kannada", "Noto Sans Malayalam", "Noto Sans Gurmukhi",
+    "Noto Sans Oriya", sans-serif;
   -webkit-text-size-adjust: 100%;
+  overflow-wrap: break-word;
+}
+
+/* Tamil and Malayalam words are long, and must fit on a narrow phone without being cut in two. */
+:root:lang(ta),
+:root:lang(ml) {
+  font-size: 1.0625rem;
 }
 
 * {
@@ -104,22 +113,21 @@ h1:focus {
   color: var(--stop);
 }
 
-.languages {
+.language {
   display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 700;
 }
 
-.languages button {
+.language select {
   min-height: 3rem;
   padding: 0 0.625rem;
-  font-size: 1rem;
-  background: none;
-  border-bottom: 3px solid transparent;
-  border-radius: 0;
-}
-
-.languages button[aria-pressed="true"] {
-  font-weight: 700;
-  border-color: var(--ink);
+  font: inherit;
+  color: inherit;
+  background: var(--card);
+  border: 2px solid var(--ink);
+  border-radius: 0.5rem;
 }
 
 .home h1 {
@@ -248,9 +256,47 @@ textarea::placeholder {
   margin-top: 1.5rem;
 }
 
-.samples h2 {
+.samples h2,
+.practice h2,
+.lesson h2 {
   font-size: 1rem;
   font-weight: 600;
+}
+
+.practice {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 1.75rem;
+}
+
+.practice p {
+  margin: 0;
+}
+
+.practice .line {
+  justify-self: end;
+  max-width: 90%;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+  background: var(--plain);
+}
+
+.practice .line[data-caller] {
+  justify-self: start;
+  background: var(--card);
+}
+
+.lesson {
+  margin-top: 1.75rem;
+}
+
+.lesson video {
+  display: block;
+  width: 100%;
+  margin: 0.5rem 0;
+  aspect-ratio: 1;
+  border-radius: 0.5rem;
+  background: var(--card);
 }
 
 .call {
@@ -593,6 +639,17 @@ dl button {
   border-radius: 0.5rem;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
+}
+
+.translation {
+  margin-top: 0.75rem;
+}
+
+.translation small {
+  display: block;
+  margin-top: 0.5rem;
+  font-size: 1rem;
+  color: var(--soft);
 }
 
 .link {

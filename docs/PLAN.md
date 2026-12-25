@@ -27,13 +27,13 @@ Must have:
 1. Check by voice, text or screenshot
 2. Clear result with reasons, spoken aloud
 3. Complaint draft, bank letter and Call 1930 button
-4. Hindi, Gujarati, English
+4. Hindi, Gujarati, English. Added on 25 Dec: Marathi, Bengali, Tamil, Telugu, Kannada, Malayalam, Punjabi, Odia
 5. Three "try a sample" buttons: fake bank call, scam message, genuine message
 
 Expressive voice (Sarvam's latest TTS model): only for fixed lines made in advance, such as the "Ruko!" warning and
 the sample scam call. Everything else is spoken live by Bulbul v4 Flash.
 
-Only if time is left: more languages, "Ask my family" sharing.
+Only if time is left: "Ask my family" sharing.
 
 Not building: live call listening, mobile app, login, WhatsApp bot, automatic portal filing, Kaagaz.
 

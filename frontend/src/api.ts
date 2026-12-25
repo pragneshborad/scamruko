@@ -45,6 +45,17 @@ export async function readVoice(wav: Blob): Promise<string> {
   return (await (await post("/api/voice", wav)).json()).text;
 }
 
+/** What happened, spoken for the complaint. Slips such as "5,000, no, 18,000" come back corrected. */
+export async function tellStory(wav: Blob): Promise<string> {
+  return (await (await post("/api/story", wav)).json()).text;
+}
+
+export const MAX_TRANSLATE = 2000; // the same as MAX_TRANSLATE_CHARS on the server
+
+export async function translateText(text: string, language: Lang): Promise<string> {
+  return (await (await post("/api/translate", { text, language })).json()).text;
+}
+
 export async function readImage(image: Blob): Promise<string> {
   return (await (await post("/api/image", image)).json()).text;
 }

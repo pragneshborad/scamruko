@@ -21,6 +21,14 @@ VOICES: dict[texts.Language, str] = {
     "hi": "ritu_hi_customer_warm",
     "gu": "pooja_gu_customer",
     "en": "simran_en_customer",
+    "mr": "ritu_mr_insurance",
+    "bn": "roopa_bn_conversational",
+    "ta": "nila_ta_customer",
+    "te": "bindu_te_customer",
+    "kn": "spoorthi_kn_customer",
+    "ml": "nimisha_ml_companion",
+    "pa": "anand_pa_customer",
+    "or": "ipsita_or_customer",
 }
 
 
@@ -28,7 +36,7 @@ def answer_lines(
     verdict: Verdict, signs: Sequence[str], scam: str | None, needs_detail: bool, lang: texts.Language
 ) -> list[str]:
     lines = [texts.TITLE[verdict][lang]]
-    lines += [texts.REASON[sign][lang] + ("।" if lang == "hi" else ".") for sign in signs[:2]]
+    lines += [texts.REASON[sign][lang] + texts.full_stop(lang) for sign in signs[:2]]
     lines.append(texts.ADVICE[verdict][lang])
     if scam:
         lines.append(scam_rules()[scam]["advice"][lang])
@@ -50,7 +58,7 @@ async def _say(line: str, lang: texts.Language) -> bytes:
     file = _file(line, lang)
     if file.exists():
         return file.read_bytes()
-    audio = await sarvam.speak(line, f"{lang}-IN", VOICES[lang])
+    audio = await sarvam.speak(line, texts.sarvam_code(lang), VOICES[lang])
     CACHE.mkdir(parents=True, exist_ok=True)
     part = file.with_suffix(f".{os.urandom(4).hex()}.part")
     part.write_bytes(audio)
