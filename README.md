@@ -42,7 +42,7 @@ Advice comes from 16 rules, each linked to an official warning from RBI, SEBI, T
 
 ## How it uses Sarvam
 
-Ten products, each with a job of its own. Most calls are in [`app/sarvam.py`](app/sarvam.py).
+Eleven products, each with a job of its own. Most calls are in [`app/sarvam.py`](app/sarvam.py).
 
 | Product | Job in ScamRuko | Used in |
 |---|---|---|
@@ -56,6 +56,7 @@ Ten products, each with a job of its own. Most calls are in [`app/sarvam.py`](ap
 | **Dictate** | Turns a shaky spoken story into clean words for the complaint: "5,000, no, 18,000" becomes 18,000 | `/api/story` |
 | **Voice Agents** | Plays a made-up lottery caller in a practice call, then says what the user did well | [`app/practice.py`](app/practice.py) |
 | **Content Studio** (Dubbing API) | Dubbed our 12-second safety lesson from Hindi, so people can send it to their family | [`scripts/dub.py`](scripts/dub.py) |
+| **Cowork** | An agent looks for new scam warnings on official sites. Our code checks each quote on the real page, and a person approves it. It never sees a user's message | [`scripts/watch.py`](scripts/watch.py) |
 
 No model decides the result. The readers only point at words in the message. Our own code checks that those words are
 really there, drops any sign without a real quote, and then decides. Prism can never turn a warning into a softer

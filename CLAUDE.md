@@ -12,9 +12,10 @@ Read `docs/PLAN.md` (scope and schedule), `docs/ARCHITECTURE.md` (parts and flow
 
 Done: the scam check by voice, text and screenshot with a spoken answer, usage limits, the React app, and the complaint
 help (online form answers, police letter, bank letter). 10 Indian languages and English. 16 scam rules with official sources, 95 test messages. Four DEMO sample buttons
-(`frontend/src/samples.ts`), which use the real check and are never copied into a complaint. Ten Sarvam products:
+(`frontend/src/samples.ts`), which use the real check and are never copied into a complaint. Eleven Sarvam products:
 Content Studio (the dubbed family lesson, `scripts/dub.py`), Saaras, Document AI, Sarvam-105B, Token Factory (Gemma 4, second reader), Prism (scores signs), Bulbul, Sarvam Translate
 and Dictate (spoken story). List a product in the README only if the code really uses it.
+The eleventh is Cowork: `scripts/watch.py` asks our agent for new official warnings, checks each quote on the page, and a person approves (`docs/COWORK_AGENT.md`). The app does not show these warnings yet.
 The tenth is Voice Agents: the practice call (`app/practice.py`), hidden until the four `SARVAM_AGENTS_*` settings exist.
 The agent itself lives in the user's Sarvam account ("ScamRuko Practice") and must have a committed version.
 Next: test on a phone over https, compare our fields with the live portal. Live at https://scamruko.onrender.com (Render deploys every push to `main`).

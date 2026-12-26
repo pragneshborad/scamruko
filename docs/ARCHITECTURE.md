@@ -43,6 +43,7 @@ flowchart TD
 | Find signs | `app/signs.py` | Asks two models and Prism, checks their answers | Built |
 | Translate | `app/translate.py` | Shows a message in the user's language. The check uses the original | Built |
 | Family lesson | `scripts/dub.py`, `frontend/public/lesson/` | A 12-second video, dubbed once and then served as files | Built |
+| Scam news watcher | `scripts/watch.py`, Sarvam Cowork | Run by hand on our computer: finds new official warnings, checks them, waits for a person | Built, not shown in the app |
 | Practice call | `app/practice.py`, `frontend/src/Practice.tsx` | A made-up scammer to say no to. The server fetches a one-time link, the browser talks to Sarvam | Built |
 | Decide | `app/decide.py` | Checks quotes, applies the decision table | Built |
 | Words | `app/texts.py`, `data/languages/` | Fixed sentences in 10 Indian languages and English | Built |

@@ -42,6 +42,9 @@ The second reader, Prism, Dictate and translation, tested on 25 Dec 2026:
 - `sarvam-translate:v1` kept "send money now" and "registration fee". `mayura:v1` lost them. Sarvam Translate refuses the
   same language on both sides (HTTP 400), so Hindi typed in English letters goes to `/transliterate`.
 
+Cowork agents, tested on 26 Dec 2026: `GET https://chat.sarvamclaw.sarvam.ai/v2/agents` with the normal key lists them, but only
+without the `X-Panja-Origin: managed_agents` header that the docs show. One search took about 36 s, page checks included.
+
 The 105B price is introductory "through the end of 2026". 1 credit = ₹1 is implied by the docs, not stated.
 
 ## Speech
