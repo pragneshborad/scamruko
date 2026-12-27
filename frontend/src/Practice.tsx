@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { PracticeCall } from "./practiceCall";
+import { TOUR } from "./tour";
 import { errorText } from "./words";
 import type { ErrorCode, Lang, Words } from "./words";
 
@@ -73,26 +74,38 @@ export function Practice({ words, lang, disabled }: { words: Words; lang: Lang; 
   if (!ready) return null;
   return (
     <section className="practice">
-      <h2>{words.practice}</h2>
-      <p>{words.practiceNote}</p>
-      {lines.map((line, i) => (
-        <p key={i} className="line" data-caller={line.isCaller || undefined}>
-          {line.text}
-        </p>
-      ))}
-      <button
-        type="button"
-        className="plain wide"
-        disabled={disabled || state === "connecting"}
-        onClick={() => (state === "talking" ? end() : void start())}
-      >
-        {state === "idle" ? words.practiceStart : state === "connecting" ? words.practiceWait : words.practiceEnd}
-      </button>
-      {error && (
-        <p className="error" role="alert">
-          {errorText(error, lang)}
-        </p>
-      )}
+      <div className="wrap two">
+        <div>
+          <h2>{words.practice}</h2>
+          <p>{words.practiceNote}</p>
+        </div>
+        <div className="phone" data-state={state}>
+          <span className="tag">DEMO</span>
+          <svg className="face" viewBox="0 0 100 100" aria-hidden="true">
+            <circle cx="50" cy="50" r="50" />
+            <path d="M50 21a17 17 0 1 0 0 34 17 17 0 0 0 0-34zM16 87a34 30 0 0 1 68 0 50 50 0 0 1-68 0z" />
+          </svg>
+          <b>{TOUR[lang].caller}</b>
+          {lines.map((line, i) => (
+            <p key={i} className="line" data-caller={line.isCaller || undefined}>
+              {line.text}
+            </p>
+          ))}
+          <button
+            type="button"
+            className="strong wide"
+            disabled={disabled || state === "connecting"}
+            onClick={() => (state === "talking" ? end() : void start())}
+          >
+            {state === "idle" ? words.practiceStart : state === "connecting" ? words.practiceWait : words.practiceEnd}
+          </button>
+          {error && (
+            <p className="error" role="alert">
+              {errorText(error, lang)}
+            </p>
+          )}
+        </div>
+      </div>
     </section>
   );
 }

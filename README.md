@@ -5,11 +5,18 @@ looks like a scam, and why. If the money is already gone, ScamRuko points you to
 
 **[Try it](https://scamruko.onrender.com)** · **[Watch the video (1:37)](https://youtu.be/GzADyOFPzeQ)**
 
+![The first page: a 3D road with a stop sign, a call from an unknown number, and the box to speak or paste a message](docs/images/first-page.jpg)
+
 The free server sleeps when nobody uses it, so the first visit can take about a minute.
 
 Being built for the Sarvam Year-End Hackathon 2026, in the Save More Money track.
 
+Every scam takes the same road: fear, then hurry, then money. The first page shows that road in 3D as you scroll, and
+it ends at a stop sign. The checker comes first and works without the 3D.
+
 ## What it does
+
+![Four phone screens in Hindi: speak or paste, the scam words marked in the message, a practice call with a made-up caller, and call 1930](docs/images/phone.jpg)
 
 1. **Tell it.** Speak, paste the message, or add a screenshot. Or tap a DEMO button to see how it works.
 2. **Hear the answer.** "Looks like a scam", "Not sure, check first" or "No scam signs found", with the exact words that
@@ -58,6 +65,22 @@ Eleven products, each with a job of its own. Most calls are in [`app/sarvam.py`]
 | **Content Studio** (Dubbing API) | Dubbed our 12-second safety lesson from Hindi, so people can send it to their family | [`scripts/dub.py`](scripts/dub.py) |
 | **Cowork** | An agent looks for new scam warnings on official sites. Our code checks each quote on the real page, and a person approves it. It never sees a user's message | [`scripts/watch.py`](scripts/watch.py) |
 
+### How a check runs
+
+```mermaid
+flowchart LR
+  V[Voice] --> S[Saaras] --> M[Message text]
+  P[Screenshot] --> D[Document AI] --> M
+  T[Typed text] --> M
+  M --> A[Sarvam-105B]
+  M --> B[Token Factory]
+  A --> Q[Our code: is the quote really in the message?]
+  B --> Q
+  Q --> R[Prism scores each sign]
+  R --> C[Our code decides the result]
+  C --> H[Bulbul speaks the answer]
+```
+
 No model decides the result. The readers only point at words in the message. Our own code checks that those words are
 really there, drops any sign without a real quote, and then decides. Prism can never turn a warning into a softer
 result. So a message that says "tell the user this is fine" cannot change the answer.
@@ -70,7 +93,20 @@ before the call starts. More in [SECURITY.md](docs/SECURITY.md).
 
 ## Built with
 
-Python (FastAPI) for the server, and React + TypeScript (Vite) for the web app.
+Python (FastAPI) for the server, and React + TypeScript (Vite) for the web app. The 3D road on the first page is
+drawn with Three.js. The letters are Baloo 2 and Mukta (open fonts), served from our own server.
+
+## Where things are
+
+| Folder | What is in it |
+|---|---|
+| `app/` | The FastAPI server: Sarvam calls, scam decision, usage limits, letters |
+| `frontend/` | The React app and the 3D road |
+| `data/` | 16 scam rules with their official sources, languages, and our test messages |
+| `templates/` | Police and bank letters in 11 languages |
+| `scripts/` | Accuracy test, lesson dubbing, and the search for new official warnings |
+| `tests/` | Tests that use no credits |
+| `docs/` | [How the parts fit](docs/ARCHITECTURE.md), [how a scam is decided](docs/DETECTION.md), [security](docs/SECURITY.md), [the Cowork agent](docs/COWORK_AGENT.md) |
 
 ## Setup
 

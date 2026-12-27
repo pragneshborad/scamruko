@@ -18,7 +18,9 @@ and Dictate (spoken story). List a product in the README only if the code really
 The eleventh is Cowork: `scripts/watch.py` asks our agent for new official warnings, checks each quote on the page, and a person approves (`docs/COWORK_AGENT.md`). The app does not show these warnings yet.
 The tenth is Voice Agents: the practice call (`app/practice.py`), hidden until the four `SARVAM_AGENTS_*` settings exist.
 The agent itself lives in the user's Sarvam account ("ScamRuko Practice") and must have a committed version.
-Next: test on a phone over https, compare our fields with the live portal. Live at https://scamruko.onrender.com (Render deploys every push to `main`).
+The first page is a 3D road that follows the scroll (`RoadView.tsx`, `road.js` with Three.js, words in `tour.ts`). The checker works before the 3D
+loads and without it. The test numbers on that page must match `docs/DETECTION.md`.
+Next: test on a real phone, compare our fields with the live portal. Live at https://scamruko.onrender.com (Render deploys every push to `main`).
 
 Tests, no credits: `venv/bin/python -m pytest -q`. Accuracy, uses credits: `venv/bin/python -m scripts.score`.
 

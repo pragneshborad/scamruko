@@ -2,6 +2,8 @@ import { useEffect, useRef } from "react";
 import type { CheckResult } from "./api";
 import type { Source } from "./App";
 import { Call1930 } from "./Call1930";
+import { Sign } from "./Icon";
+import { marked } from "./marked";
 import { Translation } from "./Translation";
 import type { Lang, Words } from "./words";
 
@@ -30,6 +32,7 @@ export function Result({ words, lang, result, text, source, voice, onListen, onB
   return (
     <main className="result" data-verdict={result.verdict}>
       <div className="verdict">
+        {result.verdict === "scam" && <Sign />}
         <h1 ref={title} tabIndex={-1}>
           {result.title}
         </h1>
@@ -74,7 +77,7 @@ export function Result({ words, lang, result, text, source, voice, onListen, onB
 
       <section>
         <h2>{words[source]}</h2>
-        <p className="message">{text}</p>
+        <p className="message">{marked(text, result.reasons.map((r) => r.quote))}</p>
         <Translation words={words} lang={lang} text={text} />
         <button className="link" onClick={() => onBack(true)}>
           {words.edit}

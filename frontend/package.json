@@ -7,13 +7,25 @@
     "build": "tsc --noEmit && vite build"
   },
   "dependencies": {
+    "@fontsource-variable/baloo-2": "^6.0.0",
+    "@fontsource-variable/baloo-bhai-2": "^6.0.0",
+    "@fontsource-variable/baloo-bhaina-2": "^6.0.0",
+    "@fontsource-variable/baloo-chettan-2": "^6.0.0",
+    "@fontsource-variable/baloo-da-2": "^6.0.0",
+    "@fontsource-variable/baloo-paaji-2": "^6.0.0",
+    "@fontsource-variable/baloo-tamma-2": "^6.0.0",
+    "@fontsource-variable/baloo-tammudu-2": "^6.0.0",
+    "@fontsource-variable/baloo-thambi-2": "^6.0.0",
+    "@fontsource/mukta": "^6.0.0",
     "@sarvam/voice-agents-sdk": "0.0.42",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "three": "^0.188.0"
   },
   "devDependencies": {
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
+    "@types/three": "^0.188.0",
     "@vitejs/plugin-react": "^6.4.0",
     "typescript": "^7.1.2",
     "vite": "^8.4.6"

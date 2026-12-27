@@ -42,6 +42,7 @@ flowchart TD
 | Sarvam calls | `app/sarvam.py` | The only place that uses the key | Built |
 | Find signs | `app/signs.py` | Asks two models and Prism, checks their answers | Built |
 | Translate | `app/translate.py` | Shows a message in the user's language. The check uses the original | Built |
+| First page | `Home.tsx`, `RoadView.tsx`, `road.js` (Three.js), `tour.ts` | A 3D road that shows how a scam works as you scroll. Loaded after the checker, and skipped on data saver and weak phones. With "less movement" on, it stands still | Built |
 | Family lesson | `scripts/dub.py`, `frontend/public/lesson/` | A 12-second video, dubbed once and then served as files | Built |
 | Scam news watcher | `scripts/watch.py`, Sarvam Cowork | Run by hand on our computer: finds new official warnings, checks them, waits for a person | Built, not shown in the app |
 | Practice call | `app/practice.py`, `frontend/src/Practice.tsx` | A made-up scammer to say no to. The server fetches a one-time link, the browser talks to Sarvam | Built |

@@ -1,0 +1,12 @@
+/* Letters for every language, kept on our own server. Each file covers one script, so a phone downloads only what it shows. */
+@import "@fontsource-variable/baloo-2/index.css";
+@import "@fontsource-variable/baloo-bhai-2/index.css";
+@import "@fontsource-variable/baloo-da-2/index.css";
+@import "@fontsource-variable/baloo-thambi-2/index.css";
+@import "@fontsource-variable/baloo-tammudu-2/index.css";
+@import "@fontsource-variable/baloo-tamma-2/index.css";
+@import "@fontsource-variable/baloo-chettan-2/index.css";
+@import "@fontsource-variable/baloo-paaji-2/index.css";
+@import "@fontsource-variable/baloo-bhaina-2/index.css";
+@import "@fontsource/mukta/400.css";
+@import "@fontsource/mukta/700.css";

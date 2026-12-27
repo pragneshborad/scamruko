@@ -1,4 +1,5 @@
 import { useRef } from "react";
+import { Icon } from "./Icon";
 import { allowSound } from "./media";
 
 interface Props {
@@ -20,6 +21,7 @@ export function PhotoButton({ label, disabled, onPhoto }: Props) {
           input.current?.click();
         }}
       >
+        <Icon name="photo" />
         {label}
       </button>
       <input

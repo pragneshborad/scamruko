@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AppError, checkText, readImage, readVoice, speakResult } from "./api";
 import type { CheckResult, Details } from "./api";
 import { Home } from "./Home";
@@ -55,7 +55,8 @@ export function App() {
   const [details, setDetails] = useState(NO_DETAILS);
   const run = useRef(0); // a new check, or leaving the screen, makes older answers count for nothing
 
-  useEffect(() => {
+  // Before the page is painted, because the language also chooses the letters.
+  useLayoutEffect(() => {
     document.documentElement.lang = lang;
     try {
       localStorage.setItem(SAVED_LANGUAGE, lang);
