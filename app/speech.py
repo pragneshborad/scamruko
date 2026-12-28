@@ -1,4 +1,5 @@
-"""Speaks the answer. It can only say our own fixed sentences, so nobody can use it as a free voice service."""
+"""Speaks the answer. It says our own fixed sentences, and short values from the complaint form (`spoken.read_back`),
+so nobody can use it as a free voice service."""
 
 from __future__ import annotations
 
@@ -64,6 +65,11 @@ async def _say(line: str, lang: texts.Language) -> bytes:
     part.write_bytes(audio)
     part.replace(file)
     return audio
+
+
+async def say_once(words: str, lang: texts.Language) -> bytes:
+    """For a user's own words: spoken and forgotten."""
+    return await sarvam.speak(words, texts.sarvam_code(lang), VOICES[lang])
 
 
 async def speak_lines(lines: Sequence[str], lang: texts.Language) -> bytes:

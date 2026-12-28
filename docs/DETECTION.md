@@ -55,7 +55,7 @@ the "power will be cut tonight" message in those words.
 
 ## Testing
 
-Run `venv/bin/python -m scripts.score`. Result on 25 Dec 2026, all messages written by us. The first two rows are in
+Run `venv/bin/python -m scripts.score`. Result on 27 Dec 2026, all messages written by us. The first two rows are in
 Hindi, Gujarati, English and Hindi in English letters. The last two are in Marathi, Bengali, Tamil, Telugu, Kannada,
 Malayalam, Punjabi and Odia (`language_messages.json`: 3 scams and 2 genuine messages for each).
 
@@ -64,7 +64,7 @@ Malayalam, Punjabi and Odia (`language_messages.json`: 3 scams and 2 genuine mes
 | Scams | 29 | 29 | 0 | **0 missed** |
 | Genuine | 26 | **0 false alarms** | 0 | 26 |
 | Scams, eight newer languages | 24 | 24 | 0 | **0 missed** |
-| Genuine, eight newer languages | 16 | **0 false alarms** | 0 | 16 |
+| Genuine, eight newer languages | 16 | **0 false alarms** | 1 | 15 |
 
 Read these numbers with care:
 
@@ -73,6 +73,8 @@ Read these numbers with care:
 - On the 8 scams in `fresh_messages.json`, seen for the first time, 7 were called scams and 1 was "Not sure".
 - The models vary a little between runs, so one or two results can move between "scam" and "Not sure". A message from
   a "relative" with a new number (`family-hi`) was "Not sure" in earlier runs and "scam" in this one.
+- Since 27 Dec, one reader is enough to say "too little detail", which gives "Not sure, check first". Before, "a man said he
+  is from the bank and I sent ₹18,000" could end as "No scam signs found". The price: one genuine message is now "Not sure".
 - The result can be right while one of the listed reasons does not fit well.
 
 ## What it cannot know

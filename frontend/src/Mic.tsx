@@ -50,6 +50,9 @@ export function Mic({ words, label, busy, onRecording, onVoice, onError }: Props
     return () => clearTimeout(timer);
   }, [left]);
 
+  const latest = useRef(finish);
+  latest.current = finish;
+
   async function press() {
     allowSound();
     if (isRecording) {
@@ -60,7 +63,7 @@ export function Mic({ words, label, busy, onRecording, onVoice, onError }: Props
     starting.current = true;
     onError(null);
     try {
-      const started = await startRecording();
+      const started = await startRecording(() => latest.current()); // one tap is enough: silence ends it
       if (gone.current) {
         started.cancel();
         return;

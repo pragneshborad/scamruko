@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { AppError, findFacts, readPayment, tellStory, writeLetters } from "./api";
+import { AppError, findDetails, findFacts, readPayment, tellStory, writeLetters } from "./api";
 import type { Details, Facts, FieldName, Letters, Proof } from "./api";
+import { ASK } from "./ask";
+import { AskMe } from "./AskMe";
 import { Call1930 } from "./Call1930";
 import { shrinkImage } from "./media";
 import { Mic } from "./Mic";
@@ -31,12 +33,15 @@ interface Props {
 export function Lost({ words, lang, details, onDetails, onHome }: Props) {
   const [busy, setBusy] = useState<string | null>(null);
   const [isRecording, setRecording] = useState(false);
+  const [isAsking, setAsking] = useState(false);
+  const form = useRef<HTMLHeadingElement>(null);
   const [error, setError] = useState<ErrorCode | null>(null);
   const [toCheck, setToCheck] = useState<Set<FieldName>>(new Set()); // filled by us, not yet touched by the user
   const [confirmed, setConfirmed] = useState(false);
   const [letters, setLetters] = useState<Letters | null>(null);
   const title = useRef<HTMLHeadingElement>(null);
-  const isBusy = busy !== null || isRecording;
+  const filled = [...PAYMENT_FIELDS, ...PERSON_FIELDS].filter((name) => toCheck.has(name) && details[name]);
+  const isBusy = busy !== null || isRecording || isAsking;
   const latest = useRef({ details, toCheck }); // answers arrive later, so they must see the newest values
   latest.current = { details, toCheck };
 
@@ -66,6 +71,11 @@ export function Lost({ words, lang, details, onDetails, onHome }: Props) {
     setConfirmed(false);
     onDetails((old) => ({ ...old, ...Object.fromEntries(names.map((name) => [name, found[name]])) }));
     setToCheck((old) => new Set([...old, ...names]));
+  }
+
+  function addStory(said: string) {
+    onDetails((old) => ({ ...old, story: [old.story, said].filter(Boolean).join("\n").slice(0, 4000) }));
+    setConfirmed(false);
   }
 
   async function run(message: string, work: () => Promise<void>) {
@@ -124,6 +134,7 @@ export function Lost({ words, lang, details, onDetails, onHome }: Props) {
         <h2>{words.stepPhoto}</h2>
         <PhotoButton
           label={words.paymentPhoto}
+          dropLabel={ASK[lang].drop}
           disabled={isBusy}
           onPhoto={(file) =>
             void run(words.reading, async () => {
@@ -134,8 +145,9 @@ export function Lost({ words, lang, details, onDetails, onHome }: Props) {
         />
       </section>
 
-      <section className="tell">
+      <section className="tell" data-asking={isAsking || undefined}>
         <h2>{words.stepStory}</h2>
+        <p>{words.sayAlso}</p>
         <Mic
           words={words}
           label={words.micStart}
@@ -145,17 +157,40 @@ export function Lost({ words, lang, details, onDetails, onHome }: Props) {
           onVoice={(getWav) =>
             void run(words.hearing, async () => {
               const said = await tellStory(await getWav());
-              onDetails((old) => ({ ...old, story: [old.story, said].filter(Boolean).join("\n").slice(0, 4000) }));
-              setConfirmed(false);
-              suggest(await findFacts(said));
+              addStory(said);
+              suggest(await findDetails(said));
             })
           }
+        />
+        <AskMe
+          words={words}
+          lang={lang}
+          details={details}
+          disabled={busy !== null || isRecording}
+          onAsking={setAsking}
+          onStory={addStory}
+          onFound={suggest}
+          onClear={(name) => change(name, "")}
+          onError={setError}
+          onDone={() => {
+            form.current?.scrollIntoView({ block: "start" });
+            form.current?.focus({ preventScroll: true });
+          }}
         />
         {error && (
           <p className="error" role="alert">
             {errorText(error, lang)}
           </p>
         )}
+        {/* Said aloud by screen readers, because the boxes are further down. */}
+        <p className="filled" role="status">
+          {filled.length > 0 && (
+            <>
+              <b>{filled.map((name) => words.fields[name]).join(" · ")}</b>
+              {words.pleaseCheck}
+            </>
+          )}
+        </p>
         <label htmlFor="story">{words.fields.story}</label>
         <textarea
           id="story"
@@ -173,7 +208,9 @@ export function Lost({ words, lang, details, onDetails, onHome }: Props) {
           void run(words.writing, async () => setLetters(await writeLetters(details, lang)));
         }}
       >
-        <h2>{words.stepCheck}</h2>
+        <h2 ref={form} tabIndex={-1}>
+          {words.stepCheck}
+        </h2>
         {PAYMENT_FIELDS.map(field)}
         {PERSON_FIELDS.map(field)}
         <fieldset>

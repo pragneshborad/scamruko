@@ -22,8 +22,10 @@ it ends at a stop sign. The checker comes first and works without the 3D.
 2. **Hear the answer.** "Looks like a scam", "Not sure, check first" or "No scam signs found", with the exact words that
    gave it away and what to do now.
 3. **Read it.** If the message is in a language you cannot read, see it in your own.
-4. **If the money is gone.** It shows 1930 first. Then it fills the online form answers, a police letter and a bank
-   letter from details the user has checked. It never sends anything by itself.
+4. **If the money is gone.** It shows 1930 first. Then the user drops in the payment screenshot, and the app asks aloud
+   for each detail that is still missing, one by one. They just answer: it stops when they stop, reads the answer back,
+   and understands "I don't know". Typing always works too. After they check every detail, it makes the online form answers, a police letter
+   and a bank letter. It never sends anything by itself.
 5. **Practise.** Talk to an AI voice that plays a made-up scammer, and say no. It never asks for an OTP, PIN or card
    number, and it names the warning signs at the end.
 6. **Warn the family.** A 12-second video lesson in every language, to save and share. It is dubbed from Hindi, except
@@ -42,7 +44,7 @@ speakers yet. If a sentence sounds wrong, please open an issue.
 | Hindi, Gujarati, English (55) | 0 of 29 | 0 of 26 |
 | The eight newer languages (40) | 0 of 24 | 0 of 16 |
 
-All 53 scams got "Looks like a scam" in the last run. In earlier runs one of them got "Not sure, check first". We wrote
+All 53 scams got "Looks like a scam" in the last run, and one of the 42 genuine messages got "Not sure, check first". In earlier runs one of them got "Not sure, check first". We wrote
 these messages and improved the app with them, so real ones will be harder. See [how a scam is decided](docs/DETECTION.md).
 
 Advice comes from 16 rules, each linked to an official warning from RBI, SEBI, TRAI, I4C or a ministry.
@@ -55,7 +57,7 @@ Eleven products, each with a job of its own. Most calls are in [`app/sarvam.py`]
 |---|---|---|
 | **Saaras** | Turns speech into text, and finds the language by itself | `/api/voice` |
 | **Document AI** (Sarvam Vision) | Reads message and payment screenshots | `/api/image`, `/api/payment` |
-| **Sarvam-105B** | First reader: finds warning signs and quotes the exact words for each one | `app/signs.py` |
+| **Sarvam-105B** | First reader: finds warning signs and quotes the exact words for each one. Also points at the name, mobile and bank in a spoken complaint | `app/signs.py`, [`app/spoken.py`](app/spoken.py) |
 | **Token Factory** (Gemma 4) | Second reader: a different model, because two readers miss different things | `app/signs.py` |
 | **Sarvam Prism** | Scores every sign from 0 to 1. Removes reasons that do not fit, and catches a strong sign that both readers missed | `app/signs.py` |
 | **Bulbul** | Speaks the answer, with a voice chosen for each language | `app/speech.py` |

@@ -21,7 +21,7 @@ _UTR = re.compile(
 )
 
 
-def _plain_digits(text: str) -> str:
+def plain_digits(text: str) -> str:
     """१८ and ૧૮ become 18."""
     return "".join(str(unicodedata.decimal(c)) if c.isdecimal() else c for c in text)
 
@@ -31,10 +31,29 @@ def _only(found: list[str]) -> str | None:
     return found[0] if len(set(found)) == 1 else None
 
 
+def _amounts(text: str) -> list[str]:
+    return [m.rstrip(",") for m in _RUPEES_BEFORE.findall(text) + _RUPEES_AFTER.findall(text)]
+
+
+def has_two_amounts(text: str) -> bool:
+    return len(set(_amounts(plain_digits(text)))) > 1
+
+
+def phone(value: str) -> str | None:
+    """An Indian mobile number, also when it was said in groups such as 98 765 43210."""
+    match = _PHONE.fullmatch(re.sub(r"[ ,.-]", "", value))
+    return match[1] + match[2] if match else None
+
+
+def amount(value: str) -> str | None:
+    match = re.fullmatch(rf"(?:₹|rs\.?|inr)?\s*({_NUMBER})\s*(?:/-)?", value, re.IGNORECASE)
+    return match[1].rstrip(",") if match else None
+
+
 def from_story(text: str) -> dict[str, str]:
-    text = _plain_digits(text)
+    text = plain_digits(text)
     found = {
-        "amount": _only([m.rstrip(",") for m in _RUPEES_BEFORE.findall(text) + _RUPEES_AFTER.findall(text)]),
+        "amount": _only(_amounts(text)),
         "scammer_phone": _only([a + b for a, b in _PHONE.findall(text)]),
         "scammer_upi": _only(_UPI.findall(text)),
         "utr": _only(_UTR.findall(text)),
@@ -45,7 +64,7 @@ def from_story(text: str) -> dict[str, str]:
 def from_payment(read: dict[str, str]) -> dict[str, str]:
     """Keep a value only if it looks like what it should be. Anything odd stays blank for the user to fill."""
     kept = {}
-    if amount := re.fullmatch(rf"(?:₹|rs\.?|inr)?\s*({_NUMBER})\s*(?:/-)?", _plain_digits(read.get("amount", "")), re.I):
+    if amount := re.fullmatch(rf"(?:₹|rs\.?|inr)?\s*({_NUMBER})\s*(?:/-)?", plain_digits(read.get("amount", "")), re.I):
         kept["amount"] = amount[1]
     if re.search(r"\d", when := read.get("when", "")) and len(when) <= 60:
         kept["when"] = when

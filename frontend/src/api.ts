@@ -89,6 +89,16 @@ export async function findFacts(text: string): Promise<Facts> {
   return (await post("/api/facts", { text })).json();
 }
 
+/** Name, mobile, email, bank and payment details from what was said for the form. */
+export async function findDetails(text: string, asked?: FieldName): Promise<Facts & { skip?: string }> {
+  return (await post("/api/details", { text, asked })).json();
+}
+
+/** One of our own questions, spoken. With a value, that answer is read back instead. */
+export async function speakQuestion(field: FieldName | "story", language: Lang, value?: string): Promise<Blob> {
+  return (await post("/api/ask", { field, language, value })).blob();
+}
+
 /** Called only after the user ticks "I have checked every detail". */
 export async function writeLetters(details: Details, language: Lang): Promise<Letters> {
   return (await post("/api/letters", { details, confirmed: true, language })).json();

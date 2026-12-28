@@ -13,7 +13,7 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from app import facts, limits, media, practice, sarvam, speech, texts
+from app import facts, limits, media, practice, sarvam, speech, spoken, texts
 from app.complaint import Details, Letters, write_letters
 from app.decide import SIGNS, Verdict
 from app.guard import Guard
@@ -79,6 +79,16 @@ class TextResponse(BaseModel):
 
 class StoryRequest(BaseModel):
     text: str = Field(max_length=limits.MAX_TEXT_CHARS)
+
+
+class DetailsRequest(StoryRequest):
+    asked: str | None = Field(default=None, max_length=20)
+
+
+class AskRequest(BaseModel):
+    field: str = Field(max_length=20)
+    value: str | None = Field(default=None, max_length=80)
+    language: texts.Language = "hi"
 
 
 class LettersRequest(BaseModel):
@@ -223,6 +233,38 @@ async def payment(request: Request) -> dict[str, str]:
 async def story_facts(body: StoryRequest) -> dict[str, str]:
     """Details from the user's own story, for the user to check. Uses no credits."""
     return facts.from_story(hide_secrets(body.text))
+
+
+@app.post("/api/details")
+async def spoken_details(body: DetailsRequest, request: Request) -> dict[str, str]:
+    """What the user said for the form: name, mobile, email, bank, payment. Only suggestions, for the user to check."""
+    if body.asked and body.asked not in spoken.FIELDS:
+        raise HTTPException(422, "bad_request")
+    text = hide_secrets(body.text.strip())
+    if not text:
+        raise HTTPException(422, "empty")
+    try:
+        count_use("details", request)
+    except limits.LimitReached:
+        return {} if body.asked else spoken.plain(text)  # the user can still type, so this is no reason to stop anyone
+    return await spoken.from_speech(text, body.asked)
+
+
+@app.post("/api/ask")
+async def ask(body: AskRequest, request: Request) -> Response:
+    """Speaks one of our own questions, or reads the user's answer back. An answer is never kept, not even as sound."""
+    if body.value is not None:
+        words = spoken.read_back(body.field, hide_secrets(body.value))
+        if not words:
+            raise HTTPException(422, "bad_request")
+        count_use("ask", request)
+        return Response(await speech.say_once(words, body.language), media_type="audio/wav")
+    question = spoken.questions()[body.language].get(body.field)
+    if not question:
+        raise HTTPException(422, "bad_request")
+    if not speech.all_ready([question], body.language):
+        count_use("ask", request)
+    return Response(await speech.speak_lines([question], body.language), media_type="audio/wav")
 
 
 @app.post("/api/letters")

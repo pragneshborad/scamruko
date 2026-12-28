@@ -143,7 +143,7 @@ async def check_text(text: str) -> Check:
     found = first[0] + second[0]
     known = [scam for scam in (first[1], second[1]) if scam in scam_rules()]
     scam_id = known[0] if known else None
-    needs_detail = first[2] and second[2]
+    needs_detail = first[2] or second[2]  # one reader in doubt is enough: a loss must not look like a clean result
     signs = drop_doubtful(keep_quoted(found, text), scores)
     verdict = decide(signs)
     # Signs that could not be matched to the text, or that only Prism saw, are not a clean result.

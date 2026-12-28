@@ -2,6 +2,9 @@ import { AppError } from "./api";
 
 /** The server accepts 29 seconds. */
 export const MAX_SECONDS = 28;
+/** Silence that ends a recording, in milliseconds: after a story, and after a short answer such as a phone number. */
+export const LONG_PAUSE = 3000;
+export const SHORT_PAUSE = 1800;
 const RATE = 16_000;
 const MAX_IMAGE_SIDE = 2400;
 
@@ -12,7 +15,8 @@ export interface Recording {
   cancel(): void;
 }
 
-export async function startRecording(): Promise<Recording> {
+/** `onPause` is called once: when the user has stopped speaking, or said nothing at all. */
+export async function startRecording(onPause?: () => void, pause = LONG_PAUSE): Promise<Recording> {
   // Browsers offer the microphone only on https or localhost.
   if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") throw new AppError("mic_missing");
   let stream: MediaStream;
@@ -24,7 +28,11 @@ export async function startRecording(): Promise<Recording> {
     const refused = error instanceof DOMException && error.name === "NotAllowedError";
     throw new AppError(refused ? "mic_refused" : "mic_missing");
   }
-  const release = () => stream.getTracks().forEach((track) => track.stop());
+  const stopWatching = onPause ? watchForPause(stream, onPause, pause) : () => {};
+  const release = () => {
+    stopWatching();
+    stream.getTracks().forEach((track) => track.stop());
+  };
   try {
     const recorder = new MediaRecorder(stream);
     const parts: Blob[] = [];
@@ -50,6 +58,47 @@ export async function startRecording(): Promise<Recording> {
     release();
     throw new AppError("mic_missing");
   }
+}
+
+const TICK = 100; // milliseconds
+const PATIENCE = 8000; // how long we wait for the first word
+
+/** If the phone cannot measure the sound, nothing happens and the user ends the recording with a tap. */
+function watchForPause(stream: MediaStream, onPause: () => void, pause: number): () => void {
+  let context: AudioContext;
+  try {
+    context = new AudioContext();
+  } catch {
+    return () => {};
+  }
+  const meter = context.createAnalyser();
+  meter.fftSize = 2048;
+  context.createMediaStreamSource(stream).connect(meter);
+  const wave = new Float32Array(meter.fftSize);
+  let floor = 0.01; // how loud the room is
+  let loud = 0;
+  let quiet = 0;
+  const timer = setInterval(() => {
+    if (context.state !== "running") return;
+    meter.getFloatTimeDomainData(wave);
+    const level = Math.sqrt(wave.reduce((sum, x) => sum + x * x, 0) / wave.length);
+    if (level > Math.max(0.012, floor * 2.5)) {
+      loud += TICK;
+      quiet = 0;
+    } else {
+      floor = floor * 0.95 + level * 0.05;
+      quiet += TICK;
+    }
+    if (quiet >= (loud >= 200 ? pause : PATIENCE)) {
+      stop();
+      onPause();
+    }
+  }, TICK);
+  const stop = () => {
+    clearInterval(timer);
+    if (context.state !== "closed") void context.close();
+  };
+  return stop;
 }
 
 /** Phones record in different formats. The server takes one: 16 kHz, one channel, 16-bit WAV. */
@@ -130,6 +179,16 @@ export function allowSound() {
 export async function playSound(sound: Blob): Promise<boolean> {
   load(sound);
   return replay();
+}
+
+/** Plays to the end, or until stopSound. */
+export async function playThrough(sound: Blob): Promise<void> {
+  if (!(await playSound(sound))) return;
+  await new Promise<void>((done) => {
+    if (player.ended || player.paused) return done();
+    player.onended = player.onpause = player.onerror = () => done();
+  });
+  player.onended = player.onpause = player.onerror = null;
 }
 
 export async function replay(): Promise<boolean> {

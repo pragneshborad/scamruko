@@ -34,7 +34,7 @@ flowchart TD
 
 | Part | File | Job | Status |
 |---|---|---|---|
-| Web server | `app/main.py` | API: `voice`, `image`, `check`, `speak`, `translate`, `story`, `payment`, `facts`, `letters`. Serves the built web app | Built |
+| Web server | `app/main.py` | API: `voice`, `image`, `check`, `speak`, `translate`, `story`, `payment`, `facts`, `details`, `ask`, `letters`. Serves the built web app | Built |
 | Guard | `app/guard.py` | Only our page, request size, security headers | Built |
 | File checks | `app/media.py` | Accepts only short WAV, and PNG or JPG | Built |
 | Hide secrets | `app/redact.py` | Hides OTP, PIN, CVV and card numbers | Built |
@@ -51,6 +51,8 @@ flowchart TD
 | Scam rules | `data/scam_rules.json` | Known scams and what to do | 16, each with an official source |
 | Limits | `app/limits.py` | Protects the credits | Built |
 | Find details | `app/facts.py` | Copies amount, UTR, UPI ID from the story or screenshot | Built |
+| Form by voice | `app/spoken.py` | Sarvam-105B points at the name, mobile, email, bank and payment in the spoken words. Our code keeps a value only if it was really said and fits its box | Built |
+| Ask one by one | `AskMe.tsx`, `data/questions.json`, `/api/ask` | Asks aloud for each empty box, listens until the user stops, reads the answer back and goes on. Page and server use the same questions file | Built |
 | Complaint | `app/complaint.py`, `templates/` | Fills the letters from confirmed details | Built |
 | Web app | `frontend/` | React screens, microphone, photo upload | Built: Home, Result, After a loss |
 
@@ -69,7 +71,8 @@ is told that the check could not be completed.
 
 1. **Call 1930** is shown first.
 2. The payment screenshot gives the amount, date, UTR and UPI ID.
-3. The user tells the story by voice, and is asked only for what is missing.
+3. The user tells the story by voice, with their name, mobile, email and bank if they like. They can speak again to add
+   more. Unclear values stay blank: two different amounts, or an email that was not spelled out.
 4. The user confirms every value.
 5. Our code puts the values into the complaint draft and bank letter. The user files them.
 

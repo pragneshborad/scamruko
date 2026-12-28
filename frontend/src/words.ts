@@ -84,6 +84,7 @@ const en = {
   stepPhoto: "1. Add the payment screenshot",
   paymentPhoto: "Choose the screenshot",
   stepStory: "2. Tell us what happened",
+  sayAlso: "You can say it all together: what happened, how much money went, your name, mobile number, email and bank. Tap again to add more. Spell the email letter by letter.",
   stepCheck: "3. Check every detail",
   pleaseCheck: "We filled this in. Please check it.",
   fields: {
@@ -169,6 +170,7 @@ const hi: Words = {
   stepPhoto: "1. भुगतान का स्क्रीनशॉट डालिए",
   paymentPhoto: "स्क्रीनशॉट चुनिए",
   stepStory: "2. बताइए क्या हुआ",
+  sayAlso: "सब एक साथ बोल सकते हैं: क्या हुआ, कितने पैसे गए, आपका नाम, मोबाइल नंबर, ईमेल और बैंक। और बताने के लिए फिर से दबाइए। ईमेल एक-एक अक्षर करके बोलिए।",
   stepCheck: "3. हर जानकारी जाँच लीजिए",
   pleaseCheck: "यह हमने भरा है। कृपया जाँच लीजिए।",
   fields: {
@@ -253,6 +255,7 @@ const gu: Words = {
   stepPhoto: "1. ચુકવણીનો સ્ક્રીનશૉટ મૂકો",
   paymentPhoto: "સ્ક્રીનશૉટ પસંદ કરો",
   stepStory: "2. કહો શું થયું",
+  sayAlso: "બધું એક સાથે બોલી શકો છો: શું થયું, કેટલા પૈસા ગયા, તમારું નામ, મોબાઇલ નંબર, ઈમેલ અને બેંક. વધુ કહેવા ફરીથી દબાવો. ઈમેલ એક-એક અક્ષર કરીને બોલો.",
   stepCheck: "3. દરેક વિગત તપાસી લો",
   pleaseCheck: "આ અમે ભર્યું છે. કૃપા કરીને તપાસી લો.",
   fields: {

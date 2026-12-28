@@ -35,9 +35,13 @@ class Limit:
 # Sarvam allows 60 chat requests a minute. One check uses 1, or 2 when the second reader fails.
 LIMITS: dict[str, Limit] = {
     "check": Limit(visitor_minute=6, visitor_day=60, everyone_minute=25, everyone_day=600),
-    "voice": Limit(visitor_minute=6, visitor_day=40, everyone_minute=60, everyone_day=300),
+    "details": Limit(visitor_minute=10, visitor_day=60, everyone_minute=20, everyone_day=300),
+    # One short answer for each box of the complaint form
+    "voice": Limit(visitor_minute=12, visitor_day=60, everyone_minute=60, everyone_day=300),
     "image": Limit(visitor_minute=3, visitor_day=15, everyone_minute=15, everyone_day=80),
     "speak": Limit(visitor_minute=10, visitor_day=80, everyone_minute=60, everyone_day=300),
+    # The complaint form: each question, and each answer read back
+    "ask": Limit(visitor_minute=20, visitor_day=100, everyone_minute=60, everyone_day=400),
     "translate": Limit(visitor_minute=4, visitor_day=20, everyone_minute=15, everyone_day=150),
     # A practice call costs ₹3.50 a minute. The page ends it after 2 minutes, and the agent has its own limit too.
     "practice": Limit(visitor_minute=2, visitor_day=4, everyone_minute=4, everyone_day=20),

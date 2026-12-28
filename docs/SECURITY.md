@@ -39,6 +39,9 @@ What remains: the counts live in memory, so a restart sets them back to zero, an
 - [x] Sarvam's screenshot reply is never logged or sent to the browser whole: it contains a temporary link to the image.
 - [x] Audio and images are kept in memory only, never written to our disk.
 - [x] The complaint is built and shown without being stored.
+- [x] When someone fills the form by voice, their words (with name and mobile) go to Sarvam to be read. We do not keep
+      or log them. To read an answer back, that one value goes to Sarvam's voice, and the sound is not kept. Typed boxes
+      are never sent to Sarvam. `/api/ask` speaks only our own questions, or a value that fits its box.
 - [x] If someone types an OTP, PIN, CVV or full card number, it is hidden before the text goes to Sarvam
       (`app/redact.py`).
 - [x] A short notice on the first screen: what is sent goes to Sarvam. Sarvam's policy page says Document AI keeps
