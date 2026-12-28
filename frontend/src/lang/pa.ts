@@ -84,6 +84,7 @@ export const pa: Pack = {
     copied: "ਕਾਪੀ ਹੋ ਗਿਆ",
     copyAll: "ਚਿੱਠੀ ਕਾਪੀ ਕਰੋ",
     print: "ਪ੍ਰਿੰਟ ਜਾਂ ਸੇਵ ਕਰੋ",
+    downloadPdf: "PDF ਡਾਊਨਲੋਡ ਕਰੋ",
     changeDetails: "ਜਾਣਕਾਰੀ ਬਦਲੋ",
     home: "ਪਹਿਲੀ ਸਕ੍ਰੀਨ 'ਤੇ ਜਾਓ",
     lostPrivacy: "ਅਸੀਂ ਇਹ ਜਾਣਕਾਰੀ ਨਹੀਂ ਰੱਖਦੇ। ਇਹ ਪੰਨਾ ਬੰਦ ਕਰਦਿਆਂ ਹੀ ਸਭ ਮਿਟ ਜਾਂਦਾ ਹੈ।",

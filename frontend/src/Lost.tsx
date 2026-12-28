@@ -6,6 +6,8 @@ import { AskMe } from "./AskMe";
 import { Call1930 } from "./Call1930";
 import { shrinkImage } from "./media";
 import { Mic } from "./Mic";
+import { makePdf, saveFile } from "./pdf";
+import type { PdfPart } from "./pdf";
 import { PhotoButton } from "./PhotoButton";
 import { errorText } from "./words";
 import type { ErrorCode, Lang, Words } from "./words";
@@ -260,6 +262,8 @@ const PORTAL_ORDER: (FieldName | "story")[] = [
   "state",
 ];
 
+const FILE_NAME = { portal: "online-form", police: "police-letter", bank: "bank-letter" };
+
 interface DocumentsProps {
   words: Words;
   details: Details;
@@ -272,6 +276,7 @@ interface DocumentsProps {
 function Documents({ words, details, letters, title, onChange, onHome }: DocumentsProps) {
   const [tab, setTab] = useState<"portal" | "police" | "bank">("portal");
   const [copied, setCopied] = useState("");
+  const [isSaving, setSaving] = useState(false);
 
   async function copy(id: string, value: string) {
     try {
@@ -281,6 +286,34 @@ function Documents({ words, details, letters, title, onChange, onHome }: Documen
       setCopied("");
     }
   }
+
+  /** The open tab as a file. The words are exactly the ones on the screen. */
+  async function download() {
+    const parts: PdfPart[] =
+      tab === "portal"
+        ? [
+            { text: `${words.tabs.portal}: cybercrime.gov.in`, as: "title" },
+            ...PORTAL_ORDER.flatMap((name): PdfPart[] => [
+              { text: words.fields[name], as: "label", gap: 9 },
+              { text: details[name] || words.empty },
+            ]),
+          ]
+        : [{ text: letters[tab] }];
+    setSaving(true);
+    try {
+      saveFile(await makePdf(parts), `ScamRuko-${FILE_NAME[tab]}.pdf`);
+    } catch {
+      window.print(); // the phone's own print page can save a PDF too
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  const pdfButton = (
+    <button className="strong" disabled={isSaving} onClick={() => void download()}>
+      {words.downloadPdf}
+    </button>
+  );
 
   return (
     <main className="documents">
@@ -319,6 +352,7 @@ function Documents({ words, details, letters, title, onChange, onHome }: Documen
               </div>
             ))}
           </dl>
+          <div className="actions">{pdfButton}</div>
         </section>
       ) : (
         <section>
@@ -327,9 +361,10 @@ function Documents({ words, details, letters, title, onChange, onHome }: Documen
             <button className="plain" onClick={() => void copy(tab, letters[tab])}>
               {copied === tab ? words.copied : words.copyAll}
             </button>
-            <button className="strong" onClick={() => window.print()}>
+            <button className="plain" onClick={() => window.print()}>
               {words.print}
             </button>
+            {pdfButton}
           </div>
         </section>
       )}

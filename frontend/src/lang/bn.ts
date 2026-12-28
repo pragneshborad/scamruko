@@ -83,6 +83,7 @@ export const bn: Pack = {
     copied: "কপি হয়েছে",
     copyAll: "চিঠি কপি করুন",
     print: "প্রিন্ট বা সেভ করুন",
+    downloadPdf: "PDF ডাউনলোড করুন",
     changeDetails: "তথ্য বদলান",
     home: "প্রথম স্ক্রিনে ফিরুন",
     lostPrivacy: "এই তথ্য আমরা জমা রাখি না। পেজটি বন্ধ করলেই সব মুছে যায়।",

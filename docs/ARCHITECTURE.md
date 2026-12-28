@@ -42,7 +42,7 @@ flowchart TD
 | Sarvam calls | `app/sarvam.py` | The only place that uses the key | Built |
 | Find signs | `app/signs.py` | Asks two models and Prism, checks their answers | Built |
 | Translate | `app/translate.py` | Shows a message in the user's language. The check uses the original | Built |
-| First page | `Home.tsx`, `RoadView.tsx`, `road.js` (Three.js), `tour.ts` | A 3D road that shows how a scam works as you scroll. Loaded after the checker, and skipped on data saver and weak phones. With "less movement" on, it stands still | Built |
+| First page | `Home.tsx`, `RoadView.tsx`, `road.js` and `roadEffects.js` (Three.js), `tour.ts` | A 3D road that shows how a scam works as you scroll, with grass, rough surfaces, wet patches that mirror the scene, street lamps that glow, light beams and film colours. Phones get no mirror and no glow, and a slow device drops them by itself. Loaded after the checker, and skipped on data saver and weak phones. With "less movement" on, it stands still | Built |
 | Family lesson | `scripts/dub.py`, `frontend/public/lesson/` | A 12-second video, dubbed once and then served as files | Built |
 | Scam news watcher | `scripts/watch.py`, Sarvam Cowork | Run by hand on our computer: finds new official warnings, checks them, waits for a person | Built, not shown in the app |
 | Practice call | `app/practice.py`, `frontend/src/Practice.tsx` | A made-up scammer to say no to. The server fetches a one-time link, the browser talks to Sarvam | Built |
@@ -53,7 +53,7 @@ flowchart TD
 | Find details | `app/facts.py` | Copies amount, UTR, UPI ID from the story or screenshot | Built |
 | Form by voice | `app/spoken.py` | Sarvam-105B points at the name, mobile, email, bank and payment in the spoken words. Our code keeps a value only if it was really said and fits its box | Built |
 | Ask one by one | `AskMe.tsx`, `data/questions.json`, `/api/ask` | Asks aloud for each empty box, listens until the user stops, reads the answer back and goes on. Page and server use the same questions file | Built |
-| Complaint | `app/complaint.py`, `templates/` | Fills the letters from confirmed details | Built |
+| Complaint | `app/complaint.py`, `templates/` | Fills the letters from confirmed details. The browser itself makes the PDF files (`frontend/src/pdf.ts`), so nothing is sent for that | Built |
 | Web app | `frontend/` | React screens, microphone, photo upload | Built: Home, Result, After a loss |
 
 ## Checking a message

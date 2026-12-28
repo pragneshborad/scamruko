@@ -84,6 +84,7 @@ export const mr: Pack = {
     copied: "कॉपी झाले",
     copyAll: "पत्र कॉपी करा",
     print: "प्रिंट किंवा सेव्ह करा",
+    downloadPdf: "PDF डाउनलोड करा",
     changeDetails: "माहिती बदला",
     home: "पहिल्या स्क्रीनवर जा",
     lostPrivacy: "ही माहिती आम्ही साठवत नाही. हे पान बंद करताच ती निघून जाते.",

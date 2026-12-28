@@ -1,6 +1,7 @@
 // The 3D road. Everything is built from simple shapes here, so there are no models to download.
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
+import { film, grain, lightBeam, skyLight, wetRoad } from "./roadEffects.js";
 
 const INK = "#15284b", RED = "#c8161d", YELLOW = "#ffc21a", WHITE = "#ffffff";
 let HEAD = "sans-serif"; // each language has its own family of letters (style.css), read again when the words change
@@ -17,6 +18,9 @@ const VIEW = [
   { at: [0, 2.3, -54.6], to: [0, 1.95, -64], sky: ["#3f8fd0", "#fff0c9"], sun: 2.7, fill: 1.8, ground: "#97c765" },
   { at: [0.6, 1.75, -75], to: [1.35, 1.45, -82], sky: ["#66b8e8", "#ffe9b8"], sun: 2.6, fill: 1.9, ground: "#9ccc65" },
 ].map((v) => ({ ...v, sky: v.sky.map((c) => new THREE.Color(c)), ground: new THREE.Color(v.ground) }));
+// The film colours of each stop: how dark the evening is, and the tint of the light
+const DUSK = [0, 0.12, 0.7, 1, 0.1, 0];
+const TINT = [[1.02, 1.01, 0.98], [1.05, 1, 0.94], [1.07, 0.98, 0.97], [1.06, 0.96, 1.02], [1.04, 1.01, 0.95], [1.03, 1.01, 0.96]].map((c) => new THREE.Color(...c));
 const COIN = [1.9, -15.4, -31.4, -47.4, -62.9, -90];
 // How far the coin has turned at each stop, in whole turns, so its rupee mark always ends the right way up
 const TURN = COIN.map((z) => 2.99 + 2 * Math.PI * Math.round(z / (2 * Math.PI * 0.56)));
@@ -53,7 +57,7 @@ function board(points, depth, side, texture) {
   front.computeBoundingBox();
   const { min, max } = front.boundingBox, p = front.attributes.position, uv = front.attributes.uv;
   for (let i = 0; i < p.count; i++) uv.setXY(i, (p.getX(i) - min.x) / (max.x - min.x), (p.getY(i) - min.y) / (max.y - min.y));
-  const face = new THREE.Mesh(front, new THREE.MeshStandardMaterial({ map: texture, roughness: 0.6, emissive: "#ffffff", emissiveMap: texture, emissiveIntensity: 0.32 }));
+  const face = new THREE.Mesh(front, new THREE.MeshStandardMaterial({ map: texture, roughness: 0.6, emissive: "#ffffff", emissiveMap: texture, emissiveIntensity: 0.24, envMapIntensity: 0 }));
   face.position.z = depth + 0.034;
   body.castShadow = true;
   const group = new THREE.Group();
@@ -154,6 +158,13 @@ export function createRoad(canvas, { still = false } = {}) {
   const scene = new THREE.Scene();
   scene.fog = new THREE.Fog("#ffffff", 22, 78);
   const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 260);
+  // Computers get everything. Phones get no mirror and no glow, which cost the most, and less grass.
+  const gl = renderer.getContext(), info = gl.getExtension("WEBGL_debug_renderer_info");
+  const noCard = /swiftshader|llvmpipe|software|basic render/i.test(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : "");
+  let rich = innerWidth >= 900 && !noCard;
+  const lawn = rich ? 9000 : 1800;
+  scene.environment = skyLight(renderer);
+  scene.environmentIntensity = 0.32;
 
   // Sky: two colours, one above and one at the horizon
   const sky = new THREE.Mesh(
@@ -187,7 +198,14 @@ export function createRoad(canvas, { still = false } = {}) {
     return m;
   };
   land.receiveShadow = true;
-  scene.add(land, flat(9.4, 220, "#d9b27c", 0, -0.015, -80), flat(6.8, 220, "#4b566b", 0, 0, -80));
+  const sand = flat(9.4, 220, "#e6bf88", 0, -0.015, -80), tar = flat(6.8, 220, "#566178", 0, 0, -80);
+  Object.assign(land.material, { map: grain([[4, 3], [16, 2], [64, 1]], 165, 255, [14, 15]), bumpMap: grain([[32, 1], [128, 1]], 0, 255, [60, 65]), bumpScale: 2 });
+  Object.assign(sand.material, { map: grain([[8, 2], [64, 2]], 175, 255, [3, 70], 11), bumpMap: grain([[64, 1], [128, 1]], 0, 255, [4, 94], 5), bumpScale: 2.5 });
+  const stones = grain([[128, 3], [32, 1]], 0, 255, [4, 130], 17);
+  Object.assign(tar.material, { map: grain([[4, 3], [128, 2]], 165, 255, [2, 65], 23), bumpMap: stones, bumpScale: 2, roughnessMap: stones, roughness: 1 });
+  scene.add(land, sand, tar);
+  const water = rich ? wetRoad(6.8, 220) : null;
+  if (water) { water.position.z = -80; scene.add(water); }
   const place = new THREE.Object3D();
   const many = (geometry, material, spots, shadow = true) => {
     const mesh = new THREE.InstancedMesh(geometry, material, spots.length);
@@ -222,12 +240,19 @@ export function createRoad(canvas, { still = false } = {}) {
   many(box, matte("#2f6f8f"), huts.map(([x, , z, s, r]) => [x + Math.cos(r) * 1.61 * s, 0.7 * s, z - Math.sin(r) * 1.61 * s, 0.06, 1.35 * s, 0.75 * s, r]), false);
   const windows = picture(128, 128, (c) => { c.fillStyle = "#fff"; c.fillRect(0, 0, 128, 128); c.fillStyle = "#54708f"; for (const x of [18, 76]) c.fillRect(x, 30, 34, 58); });
   windows.redraw();
+  const lit = picture(128, 128, (c) => { c.fillStyle = "#000"; c.fillRect(0, 0, 128, 128); c.fillStyle = "#ffb24d"; c.fillRect(18, 30, 34, 58); });
+  lit.redraw();
+  const plaster = grain([[8, 1], [64, 1]], 0, 255, [2, 3], 31), windowLight = [];
   ["#f4b8a0", "#a9cfe3", "#f6d98d", "#d7c6e6"].forEach((color, n) => {
     for (let i = 0; i < 4; i++) {
       const w = 3.4 + random() * 1.6, h = 5 + random() * 8, map = windows.clone();
       map.wrapS = map.wrapT = THREE.RepeatWrapping;
       map.repeat.set(2, Math.round(h / 1.5));
-      const house = new THREE.Mesh(box, matte(color, { map, flatShading: false }));
+      const glow = lit.clone();
+      glow.wrapS = glow.wrapT = THREE.RepeatWrapping;
+      glow.repeat.set(2, map.repeat.y);
+      const house = new THREE.Mesh(box, matte(color, { map, bumpMap: plaster, bumpScale: 0.4, emissive: "#ffffff", emissiveMap: glow, emissiveIntensity: 0, flatShading: false }));
+      windowLight.push(house.material);
       house.scale.set(w, h, w);
       house.position.set(13.5 + random() * 9, h / 2, -2 - (i * 4 + n) * 6.6);
       house.castShadow = true;
@@ -242,6 +267,37 @@ export function createRoad(canvas, { still = false } = {}) {
   const wire = [];
   for (const dx of [-0.65, 0.65]) for (let i = 0; i < 9; i++) for (let k = 0; k < 8; k++) for (const q of [k / 8, (k + 1) / 8]) wire.push(5.3 + dx, 5.08 - Math.sin(q * Math.PI) * 0.45, 4 - (i + q) * 12);
   scene.add(new THREE.LineSegments(new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(wire, 3)), new THREE.LineBasicMaterial({ color: "#4b566b" })));
+  // Grass, stones and marigolds: thousands of them, but each kind is drawn in one go
+  const scatter = (count, size, near, wide) => Array.from({ length: count }, () => {
+    const side = random() < 0.5 ? -1 : 1, s = size * (0.6 + random() * 0.8);
+    return [side * (near + random() ** 1.8 * wide), 0, 11 - random() * 112, s, s * (0.7 + random() * 0.6), s, random() * 6];
+  });
+  const blades = new THREE.BufferGeometry(), corners = [], up = [];
+  for (let i = 0; i < 5; i++) {
+    const turn = i * 1.26, x = Math.cos(turn), z = Math.sin(turn);
+    corners.push(x * 0.05 - z * 0.03, 0, z * 0.05 + x * 0.03, x * 0.05 + z * 0.03, 0, z * 0.05 - x * 0.03, x * 0.2, 0.3 + (i % 3) * 0.06, z * 0.2);
+    for (let k = 0; k < 3; k++) up.push(0, 1, 0);
+  }
+  blades.setAttribute("position", new THREE.Float32BufferAttribute(corners, 3)).setAttribute("normal", new THREE.Float32BufferAttribute(up, 3));
+  const colours = (mesh, list) => {
+    const color = new THREE.Color();
+    for (let i = 0; i < mesh.count; i++) mesh.setColorAt(i, color.set(list[Math.floor(random() * list.length)]));
+    mesh.layers.set(1); // small things are left out of the mirror
+    return mesh;
+  };
+  camera.layers.enable(1);
+  const grass = colours(many(blades, matte("#ffffff", { side: THREE.DoubleSide, flatShading: false }), scatter(lawn, 0.62, 4.75, 13), false), ["#7fb24c", "#8fc257", "#6ea246", "#a3cb62"]);
+  colours(many(new THREE.DodecahedronGeometry(0.1, 0), matte("#ffffff"), scatter(lawn / 24, 1, 3.75, 1.6), false), ["#b9a78a", "#9c9384", "#cdbb98"]);
+  colours(many(new THREE.IcosahedronGeometry(0.07, 0).translate(0, 0.3, 0), matte("#ffffff"), scatter(lawn / 16, 0.9, 4.9, 7), false), ["#ffb400", "#ff8a1f", "#ffd84a", "#ffffff"]);
+
+  // Street lamps on the left. They come on, with a beam of light, as the evening gets dark.
+  const lamps = Array.from({ length: 9 }, (_, i) => [-4.5, 0, -10 - i * 12.5]);
+  many(new THREE.CylinderGeometry(0.05, 0.085, 4.9, 8), matte("#3b4761", { flatShading: false, metalness: 0.6, roughness: 0.45 }), lamps.map(([x, , z]) => [x, 2.45, z]));
+  many(box, matte("#3b4761", { metalness: 0.6, roughness: 0.45 }), lamps.map(([x, , z]) => [x + 0.5, 4.86, z, 1.1, 0.07, 0.09]), false);
+  const bulb = new THREE.MeshStandardMaterial({ color: "#fff3d6", emissive: "#ffb45a" });
+  many(box, bulb, lamps.map(([x, , z]) => [x + 0.95, 4.78, z, 0.42, 0.09, 0.2]), false);
+  const beam = lightBeam();
+  const beams = many(beam.geometry, beam.material, lamps.map(([x, , z]) => [x + 0.95, 4.74, z]), false);
   const kites = [["#e5262e", -5, 9, -14], ["#ffc21a", 3.4, 8.6, -20], ["#25a55a", -7, 8.5, -76], ["#e5262e", 4, 8, -90]].map(([color, x, y, z]) => {
     const kite = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 0.95), matte(color, { side: THREE.DoubleSide }));
     kite.position.set(x, y, z);
@@ -278,8 +334,8 @@ export function createRoad(canvas, { still = false } = {}) {
     c.save(); c.translate(256, 262); c.scale(0.62, 0.62); c.translate(-505, -585); c.strokeStyle = "#8a5605"; c.lineCap = "round"; ICONS[2](c); c.restore();
   });
   coinFace.redraw();
-  const gold = new THREE.MeshStandardMaterial({ color: "#f0ab1c", roughness: 0.35, metalness: 0.35 });
-  const printed = new THREE.MeshStandardMaterial({ map: coinFace, roughness: 0.4, metalness: 0.15 });
+  const gold = new THREE.MeshStandardMaterial({ color: "#ffb92a", roughness: 0.28, metalness: 0.75, envMapIntensity: 3 });
+  const printed = new THREE.MeshStandardMaterial({ map: coinFace, bumpMap: coinFace, bumpScale: 3, roughness: 0.32, metalness: 0.5, envMapIntensity: 3 });
   const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.56, 0.13, 40), [gold, printed, printed]);
   disc.rotation.z = Math.PI / 2;
   disc.castShadow = true;
@@ -336,6 +392,10 @@ export function createRoad(canvas, { still = false } = {}) {
   stone.scale.setScalar(1.15);
   scene.add(stone);
 
+  let movie = rich ? film(renderer, scene, camera) : null;
+  /** Without the film steps, the browser itself makes the colours a little richer. */
+  const plain = () => { canvas.style.filter = "contrast(1.03) saturate(1.05)"; canvas.dataset.quality = "plain"; };
+  if (rich) canvas.dataset.quality = "full"; else plain();
   let slow = 0, light = false, stopped = false;
   let T = 0, target = 0, wide = true, running = true, time = 0, last = 0, frame = 0;
   const pointer = { x: 0, y: 0, sx: 0, sy: 0 };
@@ -361,6 +421,14 @@ export function createRoad(canvas, { still = false } = {}) {
     fill.intensity = mix(u.fill, v.fill, p);
     sun.position.set(to.x - 7, 13, to.z + 9);
     sun.target.position.set(to.x, 0, to.z);
+    const dusk = mix(DUSK[i], DUSK[i + 1], p);
+    grass.material.color.setScalar(mix(1, 0.62, dusk));
+    scene.environmentIntensity = mix(0.32, 0.2, dusk);
+    bulb.emissiveIntensity = dusk * 7;
+    beam.material.uniforms.power.value = dusk;
+    beams.visible = dusk > 0.02;
+    windowLight.forEach((x) => (x.emissiveIntensity = dusk * 1.5));
+    if (movie) { movie.look.dusk.value = dusk; movie.look.tint.value.lerpColors(TINT[i], TINT[i + 1], p); }
 
     const z = mix(COIN[i], COIN[i + 1], p);
     coin.position.set(i === 0 ? mix(0.55, 0, p) : 0, 0.57, z);
@@ -381,13 +449,24 @@ export function createRoad(canvas, { still = false } = {}) {
     });
   }
 
-  function draw() { pose(); renderer.render(scene, camera); }
+  function draw() { pose(); movie ? movie.composer.render() : renderer.render(scene, camera); }
+  function dropFilm() {
+    rich = false;
+    movie.stop();
+    movie = null;
+    scene.remove(water);
+    water.dispose();
+    water.geometry.dispose();
+    plain();
+  }
   function loop(now) {
     frame = requestAnimationFrame(loop);
-    // A phone that cannot keep up gets a simpler picture: fewer dots and no shadows
+    // A device that cannot keep up gets a simpler picture: first no mirror and glow, then fewer dots and no shadows
     if (!light && last) {
-      slow = now - last > 34 ? slow + 1 : Math.max(0, slow - 0.5);
-      if (slow > 40) { light = true; renderer.setPixelRatio(1); renderer.setSize(canvas.clientWidth, canvas.clientHeight, false); sun.castShadow = false; }
+      const gap = now - last, most = rich ? 26 : 34;
+      slow = gap > most ? slow + Math.min(8, gap / most) : Math.max(0, slow - 0.5); // very slow pictures count for more
+      if (slow > 40 && rich) { slow = 0; dropFilm(); }
+      else if (slow > 50) { light = true; canvas.dataset.quality = "light"; renderer.setPixelRatio(1); renderer.setSize(canvas.clientWidth, canvas.clientHeight, false); sun.castShadow = false; }
     }
     const passed = last ? (now - last) / 1000 : 0;
     T += (target - T) * (1 - Math.exp(-7 * passed)); // by the clock, so a slow phone arrives just as soon
@@ -416,6 +495,7 @@ export function createRoad(canvas, { still = false } = {}) {
     stop() {
       stopped = true;
       cancelAnimationFrame(frame);
+      movie?.stop();
       renderer.dispose();
       renderer.forceContextLoss();
     },
@@ -423,6 +503,7 @@ export function createRoad(canvas, { still = false } = {}) {
       wide = w >= 900;
       renderer.setPixelRatio(light ? 1 : Math.min(devicePixelRatio, wide ? 1.75 : 1.5));
       renderer.setSize(w, h, false);
+      if (movie) { movie.composer.setPixelRatio(renderer.getPixelRatio()); movie.composer.setSize(w, h); }
       camera.aspect = w / h;
       // The words stand on the left (or below, on a phone), so the scene is moved to the free side
       if (wide) camera.setViewOffset(w, h, -w * 0.21, h * 0.02, w, h);
