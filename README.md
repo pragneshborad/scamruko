@@ -9,7 +9,7 @@ looks like a scam, and why. If the money is already gone, ScamRuko points you to
 
 The free server sleeps when nobody uses it, so the first visit can take about a minute.
 
-Being built for the Sarvam Year-End Hackathon 2026, in the Save More Money track.
+Built for the Sarvam Year-End Hackathon 2026, in the Save More Money track.
 
 Every scam takes the same road: fear, then hurry, then money. The first page shows that road in 3D as you scroll, and
 it ends at a stop sign. The checker comes first and works without the 3D.
@@ -44,8 +44,8 @@ speakers yet. If a sentence sounds wrong, please open an issue.
 | Hindi, Gujarati, English (55) | 0 of 29 | 0 of 26 |
 | The eight newer languages (40) | 0 of 24 | 0 of 16 |
 
-All 53 scams got "Looks like a scam" in the last run, and one of the 42 genuine messages got "Not sure, check first". In earlier runs one of them got "Not sure, check first". We wrote
-these messages and improved the app with them, so real ones will be harder. See [how a scam is decided](docs/DETECTION.md).
+In the last run, all 53 scams got "Looks like a scam", and one of the 42 genuine messages got "Not sure, check first".
+Results can change a little between runs: in earlier runs, one scam also got "Not sure, check first". We wrote these messages and improved the app with them, so real ones will be harder. See [how a scam is decided](docs/DETECTION.md).
 
 Advice comes from 16 rules, each linked to an official warning from RBI, SEBI, TRAI, I4C or a ministry.
 
